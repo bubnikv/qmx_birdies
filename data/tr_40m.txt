@@ -1,0 +1,2 @@
+40m LO 7.14: lines/window >-105: 1.46, >-95: 0.74; windows with a line >-85: 8%; mean birdie power -83.6 dBFS; 1500 Hz line -118; skirt dBFS/Hz 60-160,160-320,320-640,640-1k,floor: -120 -120 -129 -135 -136
+     T median level by q*25M: 0-150MHz:-81 150-300MHz:-88 300-450MHz:-75 450-600MHz:-82 600-900MHz:-87 900-1300MHz:-93 1300-2000MHz:-107 2000-3000MHz:-116

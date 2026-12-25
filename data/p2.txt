@@ -1,0 +1,12 @@
+== data/slow_18068300.npz LO 18.05630: skirt 160-650 Hz +/- ratio +0.8 dB, coherence 0.81, psi +171 | 1500 Hz line psi -147 R 0.99
+   T p= 18 i= 13 j=  0  +(p*LO-F)  -74.3  -(p*LO-F)  -65.4  diff  -9.0 dB  psi  -81  R 1.00
+== data/slow_18100000.npz LO 18.08800: skirt 160-650 Hz +/- ratio +0.9 dB, coherence 0.81, psi +167 | 1500 Hz line psi -155 R 1.00
+== data/slow_21166500.npz LO 21.15450: skirt 160-650 Hz +/- ratio -0.2 dB, coherence 0.95, psi +103 | 1500 Hz line psi +111 R 1.00
+   T p= 26 i= 22 j=  0  +(p*LO-F)  -71.6  -(p*LO-F)  -68.8  diff  -2.9 dB  psi -110  R 1.00
+   T p= 13 i= 11 j=  0  +(p*LO-F)  -89.2  -(p*LO-F)  -87.1  diff  -2.1 dB  psi +155  R 1.00
+   S p=  1 i=  0 j=182  +(p*LO-F) -127.6  -(p*LO-F) -107.6  diff -20.0 dB  psi -109  R 0.15
+== data/slow_21441300.npz LO 21.42930: skirt 160-650 Hz +/- ratio +0.0 dB, coherence 1.00, psi +111 | 1500 Hz line psi +110 R 1.00
+   T p= 14 i= 12 j=  0  +(p*LO-F)  -62.6  -(p*LO-F)  -62.5  diff  -0.1 dB  psi -149  R 1.00
+   T p= 21 i= 18 j=  0  +(p*LO-F)  -66.3  -(p*LO-F)  -68.6  diff  +2.2 dB  psi +160  R 1.00
+   T p=  7 i=  6 j=  0  +(p*LO-F)  -71.3  -(p*LO-F)  -72.9  diff  +1.6 dB  psi +116  R 1.00
+   T p= 28 i= 24 j=  0  +(p*LO-F)  -78.4  -(p*LO-F)  -79.4  diff  +1.0 dB  psi -145  R 0.99

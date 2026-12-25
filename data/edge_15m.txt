@@ -1,0 +1,2 @@
+15m: 151 lines. held-out error dB (power mean / median): const -4.6/-5.5  mod4 -6.6/-8.8  edge -6.6/-8.5  edge+skew -6.4/-8.3
+     I weights [ 0.32  0.45 -0.07  0.38] Q weights [ 0.09 -0.03  0.11 -0.73] skew ns [-0.001 -0.396 -0.   ]  in-sample -6.9

@@ -1,0 +1,8 @@
+20m m=1 pred   2770.08  +:   1.9 sigma,  -140.3 dBFS, at 2771.07  -:   2.1 sigma,  -139.8 dBFS, at 2772.22
+20m m=2 pred   5540.17  +:   1.6 sigma,  -141.5 dBFS, at 5540.87  -:   3.4 sigma,  -138.1 dBFS, at 5540.13
+20m m=3 pred   8310.25  +:   3.6 sigma,  -137.6 dBFS, at 8310.30  -:   5.3 sigma,  -135.8 dBFS, at 8310.33
+20m m=4 pred  11080.33  +:   3.0 sigma,  -138.8 dBFS, at 11080.74  -:   2.7 sigma,  -138.7 dBFS, at 11080.83
+20m m=5 pred  13850.42  +: 137.1 sigma,  -122.6 dBFS, at 13850.40  -: 118.1 sigma,  -122.8 dBFS, at 13850.41
+20m m=6 pred  16620.50  +:   1.1 sigma,  -143.6 dBFS, at 16621.74  -:   1.5 sigma,  -141.4 dBFS, at 16620.84
+20m m=7 pred  19390.58  +:   8.4 sigma,  -134.4 dBFS, at 19390.69  -:   8.4 sigma,  -134.1 dBFS, at 19390.66
+20m m=8 pred  22160.66  +:   3.9 sigma,  -137.7 dBFS, at 22160.80  -:   2.4 sigma,  -139.8 dBFS, at 22161.30

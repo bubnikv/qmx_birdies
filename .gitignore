@@ -1,0 +1,11 @@
+__pycache__/
+*.obj
+*.exe
+*.pdb
+*.ilk
+# raw IQ recordings and large intermediate arrays (2.7 GB), see README.md
+data/*.npz
+data/jump.npy
+# error output only, with local paths
+data/ap0.txt
+data/skirt_strict.txt

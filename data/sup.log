@@ -1,0 +1,40 @@
+40m p=7 q=2 D=2596 first: birdies -66 dBFS (18 lines) | comb: -18 -27 dB | line: -18 -27 dB | trusted 0/21 CPU 35.4% max lag 661 ms flags 0
+40m p=7 q=2 D=2596 again: birdies -65 dBFS (18 lines) | comb: -32 -35 dB | line: -63 -55 dB | trusted 16/21 CPU 8.3% max lag 64 ms flags 0
+40m p=7 q=2 D=3401 new LO: birdies -69 dBFS (14 lines) | comb: -25 -28 dB | line: -52 -75 dB | trusted 12/15 CPU 6.1% max lag 64 ms flags 0
+40m p=7 q=2 D=2596 return: birdies -65 dBFS (18 lines) | comb: -33 -36 dB | line: -62 -66 dB | trusted 16/21 CPU 6.0% max lag 64 ms flags 0
+40m p=55 q=16 D=2574 first: birdies -67 dBFS (5 lines) | comb: -59 -61 dB | line: -59 -61 dB | trusted 0/12 CPU 6.7% max lag 64 ms flags 0
+40m p=55 q=16 D=2574 again: birdies -67 dBFS (5 lines) | comb: -56 -54 dB | line: -71 -57 dB | trusted 9/12 CPU 5.4% max lag 64 ms flags 0
+40m p=55 q=16 D=3365 new LO: birdies -67 dBFS (5 lines) | comb: -54 -57 dB | line: -57 -57 dB | trusted 8/12 CPU 4.4% max lag 64 ms flags 0
+40m p=55 q=16 D=2574 return: birdies -67 dBFS (5 lines) | comb: -58 -59 dB | line: -59 -63 dB | trusted 9/12 CPU 8.2% max lag 64 ms flags 0
+40m p=25 q=7 D=2605 first: birdies -67 dBFS (15 lines) | comb: -73 -67 dB | line: -73 -67 dB | trusted 0/23 CPU 6.6% max lag 64 ms flags 0
+40m p=25 q=7 D=2605 again: birdies -67 dBFS (15 lines) | comb: -56 -62 dB | line: -59 -62 dB | trusted 16/23 CPU 6.8% max lag 64 ms flags 0
+40m p=25 q=7 D=3400 new LO: birdies -67 dBFS (15 lines) | comb: -37 -40 dB | line: -61 -75 dB | trusted 12/17 CPU 6.3% max lag 64 ms flags 0
+40m p=25 q=7 D=2605 return: birdies -67 dBFS (15 lines) | comb: -44 -46 dB | line: -70 -61 dB | trusted 16/23 CPU 5.4% max lag 64 ms flags 0
+40m p=7 q=2 D=2596 long: birdies -65 dBFS (18 lines) | comb: -38 -41 -66 dB | line: -60 -77 -66 dB | trusted 16/21 CPU 5.1% max lag 64 ms flags 0
+20m p=7 q=4 D=2591 first: birdies -60 dBFS (18 lines) | comb: -55 -61 dB | line: -55 -61 dB | trusted 0/22 CPU 6.0% max lag 64 ms flags 0
+20m p=7 q=4 D=2591 again: birdies -60 dBFS (18 lines) | comb: -63 -59 dB | line: -67 -63 dB | trusted 16/22 CPU 6.0% max lag 64 ms flags 0
+20m p=7 q=4 D=3405 new LO: birdies -61 dBFS (14 lines) | comb: -38 -41 dB | line: -60 -84 dB | trusted 12/16 CPU 4.7% max lag 64 ms flags 0
+20m p=7 q=4 D=2591 return: birdies -60 dBFS (18 lines) | comb: -44 -48 dB | line: -59 -60 dB | trusted 16/22 CPU 5.7% max lag 64 ms flags 0
+20m p=30 q=17 D=2590 first: birdies -64 dBFS (6 lines) | comb: -76 -80 dB | line: -76 -80 dB | trusted 0/22 CPU 6.0% max lag 64 ms flags 0
+20m p=30 q=17 D=2590 again: birdies -64 dBFS (6 lines) | comb: -78 -61 dB | line: -59 -63 dB | trusted 9/22 CPU 5.7% max lag 64 ms flags 0
+20m p=30 q=17 D=3395 new LO: birdies -64 dBFS (6 lines) | comb: -60 -65 dB | line: -60 -78 dB | trusted 10/16 CPU 4.5% max lag 64 ms flags 0
+20m p=30 q=17 D=2590 return: birdies -64 dBFS (6 lines) | comb: -57 -51 dB | line: -57 -55 dB | trusted 9/22 CPU 5.4% max lag 64 ms flags 0
+20m p=25 q=14 D=2609 first: birdies -67 dBFS (7 lines) | comb: -71 -58 dB | line: -71 -58 dB | trusted 0/21 CPU 5.5% max lag 64 ms flags 0
+20m p=25 q=14 D=2609 again: birdies -67 dBFS (7 lines) | comb: -55 -56 dB | line: -73 -61 dB | trusted 13/21 CPU 5.7% max lag 64 ms flags 0
+20m p=25 q=14 D=3391 new LO: birdies -67 dBFS (7 lines) | comb: -52 -51 dB | line: -60 -66 dB | trusted 11/17 CPU 4.7% max lag 64 ms flags 0
+20m p=25 q=14 D=2609 return: birdies -67 dBFS (7 lines) | comb: -53 -50 dB | line: -65 -56 dB | trusted 13/21 CPU 5.5% max lag 64 ms flags 0
+20m p=7 q=4 D=2591 long: birdies -60 dBFS (18 lines) | comb: -45 -48 -66 dB | line: -64 -70 -66 dB | trusted 16/22 CPU 5.1% max lag 64 ms flags 0
+15m p=7 q=6 D=2599 first: birdies -57 dBFS (17 lines) | comb: -58 -48 dB | line: -58 -48 dB | trusted 0/25 CPU 5.6% max lag 64 ms flags 0
+15m p=7 q=6 D=2599 again: birdies -57 dBFS (17 lines) | comb: -43 -41 dB | line: -55 -49 dB | trusted 12/25 CPU 5.7% max lag 64 ms flags 0
+15m p=7 q=6 D=3395 new LO: birdies -57 dBFS (13 lines) | comb: -26 -28 dB | line: -47 -42 dB | trusted 12/19 CPU 5.1% max lag 64 ms flags 0
+15m p=7 q=6 D=2599 return: birdies -57 dBFS (16 lines) | comb: -27 -30 dB | line: -57 -62 dB | trusted 12/25 CPU 6.0% max lag 64 ms flags 0
+15m p=20 q=17 D=2609 first: birdies -61 dBFS (8 lines) | comb: -52 -65 dB | line: -52 -65 dB | trusted 0/24 CPU 5.4% max lag 64 ms flags 0
+15m p=20 q=17 D=2609 again: birdies -61 dBFS (9 lines) | comb: -49 -59 dB | line: -53 -55 dB | trusted 16/24 CPU 5.4% max lag 64 ms flags 0
+15m p=20 q=17 D=3392 new LO: birdies -61 dBFS (8 lines) | comb: -55 -57 dB | line: -61 -58 dB | trusted 12/18 CPU 5.0% max lag 64 ms flags 0
+15m p=20 q=17 D=2609 return: birdies -61 dBFS (9 lines) | comb: -48 -54 dB | line: -54 -54 dB | trusted 16/24 CPU 6.1% max lag 64 ms flags 0
+15m p=19 q=16 D=2583 first: birdies -61 dBFS (6 lines) | comb: -55 -54 dB | line: -55 -54 dB | trusted 0/31 CPU 6.6% max lag 64 ms flags 0
+15m p=19 q=16 D=2583 again: birdies -61 dBFS (6 lines) | comb: -59 -72 dB | line: -60 -84 dB | trusted 15/31 CPU 6.4% max lag 64 ms flags 0
+15m p=19 q=16 D=3360 new LO: birdies -61 dBFS (6 lines) | comb: -51 -56 dB | line: -57 -60 dB | trusted 11/25 CPU 5.9% max lag 64 ms flags 0
+15m p=19 q=16 D=2583 return: birdies -61 dBFS (6 lines) | comb: -50 -49 dB | line: -57 -47 dB | trusted 15/31 CPU 6.6% max lag 64 ms flags 0
+15m p=7 q=6 D=2599 long: birdies -57 dBFS (16 lines) | comb: -32 -35 -66 dB | line: -65 -71 -66 dB | trusted 12/25 CPU 6.2% max lag 64 ms flags 0
+SUPDONE

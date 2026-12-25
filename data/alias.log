@@ -1,0 +1,20 @@
+start 15:38:13
+edge 404 dials 14.297..21.443 MHz [(14, 300.0), (28, 400.0)]
+stage 588 dials 14.187..21.435 MHz [(14, 300.0), (28, 400.0)]
+coarse 80 dials 14.083..21.438 MHz [(14, 300.0), (28, 400.0)]
+mod 484 dials 18.125..21.242 MHz [(18, 375.0), (18, 400.0), (20, 350.0), (20, 400.0)]
+smps 10 dials 7.004..7.484 MHz [(1, 7.097)]
+smpsmod 2 dials 7.125..7.241 MHz [(1, 13.263), (1, 13.38)]
+radio time 158 min
+128/1619 802s errors 0 audio flags 0
+267/1619 1605s errors 0 audio flags 0
+406/1619 2412s errors 0 audio flags 0
+556/1619 3220s errors 0 audio flags 0
+706/1619 4028s errors 0 audio flags 0
+856/1619 4836s errors 0 audio flags 0
+984/1619 5636s errors 0 audio flags 0
+1112/1619 6436s errors 0 audio flags 0
+1240/1619 7236s errors 0 audio flags 0
+1379/1619 8040s errors 0 audio flags 0
+1518/1619 8844s errors 0 audio flags 0
+ALIASDONE errors 0

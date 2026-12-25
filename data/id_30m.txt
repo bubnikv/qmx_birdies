@@ -1,0 +1,9 @@
+== 30m: 157 sources, identified 86, chance rate per source 0%
+  ?           71: p43 434768907.4 [- n3 snr30]; p3 30249305.8 [both n5 snr30]; p30 303405161.1 [+ n3 snr21]; p37 374962306.7 [+ n3 snr20]; p40 403920614.2 [- n3 snr20]; p24 242139603.9 [+ n3 snr19]; p16 162205794.5 [+ n3 snr19]; p37 374998500.3 [+ n3 snr18]; p26 262368706.6 [- n3 snr18]; p35 353654832.9 [+ n3 snr18]; p39 393528349.1 [- n3 snr18]; p30 303497584.5 [+ n3 snr18]; p34 344537815.6 [- n3 snr18]; p39 393999819.6 [- n3 snr17]
+  PWM         65: p37 PWM k=3222 [+ n3 snr30]; p37 PWM k=3221 [+ n3 snr30]; p37 PWM k=3212 [+ n3 snr30]; p35 PWM k=3042 [- n3 snr30]; p35 PWM k=3041 [- n3 snr30]; p35 PWM k=3039 [- n3 snr30]; p13 PWM k=1132 [+ n7 snr30]; p13 PWM k=1131 [+ n6 snr30]; p13 PWM k=1130 [+ n6 snr30]; p13 PWM k=1129 [+ n6 snr30]; p13 PWM k=1128 [+ n6 snr30]; p11 PWM k=956 [- n8 snr30]; p11 PWM k=954 [- n7 snr30]; p5 PWM k=435 [+ n18 snr30]
+  fs           9: p3 fs k=633 [- n29 snr30]; p3 fs k=631 [- n29 snr28]; p1 fs k=211 [+ n60 snr18]; p5 fs k=1052 [+ n19 snr11]; p3 fs k=632 [- n30 snr10]; p5 fs k=1053 [+ n18 snr9]; p5 fs k=1056 [+ n8 snr8]; p7 fs k=1473 [- n13 snr7]; p7 fs k=1476 [- n13 snr6]
+  58.33k       5: p3 58.33k k=520 [- n30 snr30]; p3 58.33k k=521 [- n31 snr27]; p1 58.33k k=173 [+ n49 snr23]; p17 58.33k k=2952 [+ n6 snr16]; p3 58.33k k=519 [- n20 snr9]
+  BCK          4: p37 BCK 122x3.07M [both n3 snr30]; p31 BCK 102x3.07M [- n3 snr30]; p28 BCK 92x3.07M [both n4 snr30]; p7 BCK 23x3.07M [- n14 snr29]
+  mix          2: p37 15x25M - 1xPWM [+ n3 snr30]; p17 7x24.58M - 1xPWM [+ n6 snr14]
+  I2S          1: p34 I2S PLL/MCLK 14x24.58M [both n3 snr30]
+  fixed lines (Hz, sigma): -19391.0(9) -13850.2(42) -6000.9(10) -3000.5(29) -2000.3(28) -1500.2(46) 1500.2(46) 2000.3(28) 3000.5(27) 6000.9(13) 13850.2(43) 19391.0(9)

@@ -1,0 +1,8 @@
+14074000 p=48 side +1 inside: 25 dwells, true -23890..-20456 Hz, seen at -23890..-20456, level -80 dBFS, speed +48.000 Hz/Hz
+14074000 p=48 side +1 FOLDED: 10 dwells, true -25320..-24032 Hz, seen at +22688..+23975, level -97 dBFS, speed +47.998 Hz/Hz
+14074000 p=48 side -1 inside: 25 dwells, true +20456..+23890 Hz, seen at +20456..+23890, level -81 dBFS, speed -48.000 Hz/Hz
+14074000 p=48 side -1 FOLDED: 10 dwells, true +24032..+25320 Hz, seen at -23975..-22687, level -97 dBFS, speed -48.001 Hz/Hz
+5358000 p=159 side +1 inside: 46 dwells, true +2388..+23869 Hz, seen at +2388..+23869, level -93 dBFS, speed +159.000 Hz/Hz
+5358000 p=159 side -1 inside: 46 dwells, true -23869..-2388 Hz, seen at -23869..-2388, level -103 dBFS, speed -158.999 Hz/Hz
+14074000 p=32 side +1 inside: 50 dwells, true -18358..-13638 Hz, seen at -18358..-13638, level -70 dBFS, speed +32.000 Hz/Hz
+14074000 p=32 side -1 inside: 50 dwells, true +13638..+18358 Hz, seen at +13638..+18358, level -79 dBFS, speed -32.000 Hz/Hz

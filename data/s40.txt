@@ -1,0 +1,29 @@
+LO 7.100873 f  -1459.2  -88.5 dBFS N=126 b/c=0.78840: no N multiple; 
+LO 7.121138 f  12298.1  -88.5 dBFS N=126 b/c=0.89053: no N multiple; p=165=1.31N j+0
+LO 6.999924 f  13287.8  -89.2 dBFS N=126 b/c=0.27962: no N multiple; p=175=1.39N j+0
+LO 7.080878 f  -8080.7  -89.8 dBFS N=126 b/c=0.68763: no N multiple; p=173=1.37N j+0
+LO 7.193950 f   6038.8  -90.4 dBFS N=126 b/c=0.25751: no N multiple; 
+LO 7.121138 f -12298.1  -90.7 dBFS N=126 b/c=0.89053: no N multiple; p=165=1.31N j+0
+LO 6.993937 f -18564.8  -91.1 dBFS N=126 b/c=0.24944: no N multiple; p=168=1.33N j+0
+LO 6.999924 f -13287.8  -91.6 dBFS N=126 b/c=0.27962: no N multiple; p=175=1.39N j+0
+LO 7.228890 f   4273.7  -91.6 dBFS N=126 b/c=0.43361: no N multiple; p=166=1.32N j+0
+LO 7.080878 f   8080.7  -92.3 dBFS N=126 b/c=0.68763: no N multiple; p=173=1.37N j+0
+LO 7.098854 f -14373.8  -93.1 dBFS N=126 b/c=0.77822: no N multiple; p=162=1.29N j+0
+LO 7.098854 f  14373.6  -93.4 dBFS N=126 b/c=0.77822: no N multiple; p=162=1.29N j+0
+LO 7.168856 f  -6276.6  -94.3 dBFS N=126 b/c=0.13103: no N multiple; 
+LO 7.100873 f   1459.3  -94.3 dBFS N=126 b/c=0.78840: no N multiple; 
+LO 6.993937 f  18564.8  -94.3 dBFS N=126 b/c=0.24944: no N multiple; p=168=1.33N j+0
+LO 7.169987 f  20862.3  -94.6 dBFS N=126 b/c=0.13673: no N multiple; 
+LO 7.023052 f   8507.1  -95.5 dBFS N=126 b/c=0.39618: no N multiple; 
+LO 7.036060 f -22019.9  -95.5 dBFS N=126 b/c=0.46174: no N multiple; p=167=1.33N j+0
+LO 7.206016 f -22739.3  -95.7 dBFS N=126 b/c=0.31832: no N multiple; p=170=1.35N j+0
+LO 7.206016 f  22739.5  -96.2 dBFS N=126 b/c=0.31832: no N multiple; p=170=1.35N j+0
+LO 7.236866 f  -4533.9  -96.3 dBFS N=126 b/c=0.47380: no N multiple; p=190=1.51N j+0
+LO 7.142884 f  -4386.8  -96.3 dBFS N=126 b/c=0.00014: no N multiple; p=161=1.28N j+0
+LO 7.168856 f   6276.5  -96.3 dBFS N=126 b/c=0.13103: no N multiple; 
+LO 7.142884 f   4768.5  -96.3 dBFS N=126 b/c=0.00014: no N multiple; p=175=1.39N j+0
+LO 7.200986 f -18601.7  -96.4 dBFS N=126 b/c=0.29297: no N multiple; p=184=1.46N j+0
+LO 7.021954 f  17958.7  -96.4 dBFS N=126 b/c=0.39065: no N multiple; 
+LO 7.036060 f  22019.9  -96.5 dBFS N=126 b/c=0.46174: no N multiple; p=167=1.33N j+0
+LO 7.169987 f -20862.3  -96.8 dBFS N=126 b/c=0.13673: no N multiple; 
+40m strong leftovers 95 explained by p=k*N: 0 ; chance expectation per line 0.0000

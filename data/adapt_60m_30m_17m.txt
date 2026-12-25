@@ -1,0 +1,6 @@
+60m pass 0: n 16 table only  -31.7 dB (90% -23.1) -> self-corrected  -49.0 dB (90% -45.5); equal station on birdie: median -1.9 dB, 10-90% -14.0..+1.3
+60m pass 1: n 11 table only  -29.1 dB (90% -18.1) -> self-corrected  -56.5 dB (90% -38.7); equal station on birdie: median -1.9 dB, 10-90% -4.6..+0.8
+30m pass 0: n  4 table only  -32.7 dB (90% -24.6) -> self-corrected  -50.0 dB (90% -44.5); equal station on birdie: median -5.7 dB, 10-90% -10.1..+1.1
+30m pass 1: n  4 table only  -26.8 dB (90% -25.8) -> self-corrected  -52.1 dB (90% -46.6); equal station on birdie: median -4.3 dB, 10-90% -6.1..-1.9
+17m pass 0: n  6 table only  -27.4 dB (90% -21.9) -> self-corrected  -48.5 dB (90% -32.9); equal station on birdie: median -3.3 dB, 10-90% -6.2..+1.6
+17m pass 1: n  6 table only  -18.3 dB (90% -15.5) -> self-corrected  -50.7 dB (90% -32.4); equal station on birdie: median -2.2 dB, 10-90% -4.3..+0.9

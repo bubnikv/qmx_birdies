@@ -1,0 +1,95 @@
+== data/slow_10131700.npz LO 10119623.2..10119774.2  tracks 6
+    -96.5 dBFS slope   +3.000 (model   3) f0  -6553.1  S i0 j261 pts 51 rms 0.11 Hz
+   -103.1 dBFS slope   -1.000 (model   1) f0   2184.4  S i0 j87 pts 51 rms 0.21 Hz
+   -105.6 dBFS slope  -17.002 (model  17) f0  23935.6  A i0 j28 pts 27 rms 0.19 Hz
+   -109.2 dBFS slope   -5.000 (model   5) f0  10921.8  S i0 j435 pts 51 rms 0.38 Hz
+   -112.6 dBFS slope  +16.994 (model  17) f0 -23935.3  A i0 j28 pts 23 rms 0.58 Hz
+   -114.2 dBFS slope  -26.006 (model  26) f0  18070.6  A i12 j-6 pts 21 rms 0.73 Hz
+== data/slow_10136000.npz LO 10123923.8..10124073.7  tracks 8
+    -86.5 dBFS slope -121.000 (model 121) f0  -3852.2  T i49 j0 pts 49 rms 0.04 Hz
+    -98.3 dBFS slope   +3.000 (model   3) f0   6345.4  S i0 j261 pts 51 rms 0.14 Hz
+   -100.3 dBFS slope +121.001 (model 121) f0   3852.2  T i49 j0 pts 49 rms 0.14 Hz
+   -102.7 dBFS slope   -1.000 (model   1) f0  -2115.1  S i0 j87 pts 51 rms 0.19 Hz
+   -106.9 dBFS slope   -4.999 (model   5) f0 -10575.6  S i0 j435 pts 50 rms 0.28 Hz
+   -109.5 dBFS slope  -36.998 (model  37) f0  -8122.8  A i14 j4 pts 50 rms 0.60 Hz
+   -111.7 dBFS slope -242.001 (model 242) f0  -7704.5  T i98 j0 pts 45 rms 0.65 Hz
+   -114.0 dBFS slope   +3.010 (model   3) f0 -16741.1  L i0 j633 pts 12 rms 0.80 Hz
+== data/slow_14074000.npz LO 14061923.3..14062073.8  tracks 9
+    -70.3 dBFS slope  +32.000 (model  32) f0 -16021.6  T i18 j0 pts 51 rms 0.01 Hz
+    -79.7 dBFS slope  -32.000 (model  32) f0  16021.6  T i18 j0 pts 51 rms 0.02 Hz
+    -80.5 dBFS slope  +48.000 (model  48) f0 -24032.4  T i27 j0 pts 25 rms 0.01 Hz
+    -81.1 dBFS slope  -48.000 (model  48) f0  24032.4  T i27 j0 pts 25 rms 0.02 Hz
+    -84.4 dBFS slope  -16.000 (model  16) f0   8010.8  T i9 j0 pts 51 rms 0.02 Hz
+    -86.4 dBFS slope  +16.000 (model  16) f0  -8010.8  T i9 j0 pts 51 rms 0.03 Hz
+   -110.4 dBFS slope  -38.002 (model  38) f0  -7235.0  A i14 j30 pts 51 rms 0.44 Hz
+   -111.4 dBFS slope   +7.005 (model   7) f0   7402.5  S i0 j846 pts 50 rms 0.56 Hz
+   -112.9 dBFS slope   -1.001 (model   1) f0  15563.0  S i0 j121 pts 35 rms 0.80 Hz
+== data/slow_14298400.npz LO 14286324.4..14286473.4  tracks 11
+    -63.6 dBFS slope  +28.000 (model  28) f0  19169.2  T i16 j0 pts 51 rms 0.01 Hz
+    -70.3 dBFS slope  -28.000 (model  28) f0 -19169.2  T i16 j0 pts 51 rms 0.01 Hz
+    -75.1 dBFS slope  -14.000 (model  14) f0  -9584.6  T i8 j0 pts 51 rms 0.01 Hz
+    -75.6 dBFS slope  +14.000 (model  14) f0   9584.6  T i8 j0 pts 51 rms 0.01 Hz
+    -77.8 dBFS slope   +7.000 (model   7) f0   4792.3  T i4 j0 pts 51 rms 0.02 Hz
+    -79.2 dBFS slope  -35.000 (model  35) f0 -23961.5  T i20 j0 pts 26 rms 0.02 Hz
+    -80.4 dBFS slope  -21.000 (model  21) f0 -14376.9  T i12 j0 pts 51 rms 0.02 Hz
+    -81.1 dBFS slope   -7.000 (model   7) f0  -4792.3  T i4 j0 pts 51 rms 0.02 Hz
+    -84.4 dBFS slope  +35.000 (model  35) f0  23961.5  T i20 j0 pts 26 rms 0.03 Hz
+    -86.7 dBFS slope  +21.000 (model  21) f0  14376.9  T i12 j0 pts 51 rms 0.03 Hz
+   -114.0 dBFS slope   -0.995 (model   1) f0   5268.1  U i0 j245 pts 15 rms 0.94 Hz
+== data/slow_18068300.npz LO 18056224.3..18056373.3  tracks 3
+    -65.6 dBFS slope  -18.000 (model  18) f0 -13405.1  T i13 j0 pts 51 rms 0.01 Hz
+    -74.6 dBFS slope  +18.000 (model  18) f0  13405.1  T i13 j0 pts 51 rms 0.02 Hz
+    -95.3 dBFS slope   -5.001 (model   5) f0   1047.1  S i0 j776 pts 51 rms 0.22 Hz
+== data/slow_18100000.npz LO 18087923.5..18088074.0  tracks 3
+   -111.1 dBFS slope   -5.004 (model   5) f0   6102.6  L i0 j1884 pts 46 rms 0.57 Hz
+   -111.6 dBFS slope  +15.999 (model  16) f0  17236.2  A i16 j-18 pts 50 rms 0.48 Hz
+   -113.2 dBFS slope   -8.000 (model   8) f0  -8618.0  A i8 j-9 pts 33 rms 1.01 Hz
+== data/slow_21166500.npz LO 21154422.4..21154574.0  tracks 8
+    -69.0 dBFS slope  -26.000 (model  26) f0 -17019.3  T i22 j0 pts 51 rms 0.01 Hz
+    -71.8 dBFS slope  +26.000 (model  26) f0  17019.3  T i22 j0 pts 51 rms 0.02 Hz
+    -80.7 dBFS slope  -39.001 (model  39) f0 -25529.0  T i33 j0 pts 13 rms 0.02 Hz
+    -87.3 dBFS slope  -13.000 (model  13) f0  -8509.7  T i11 j0 pts 51 rms 0.04 Hz
+    -89.5 dBFS slope  +13.000 (model  13) f0   8509.7  T i11 j0 pts 51 rms 0.04 Hz
+    -91.8 dBFS slope  +39.000 (model  39) f0  25529.0  T i33 j0 pts 13 rms 0.04 Hz
+   -107.9 dBFS slope   -1.001 (model   1) f0  20014.5  S i0 j182 pts 51 rms 0.28 Hz
+   -112.2 dBFS slope   -4.988 (model   5) f0 -16271.4  S i0 j909 pts 20 rms 1.05 Hz
+== data/slow_21441300.npz LO 21429223.3..21429373.7  tracks 12
+    -62.7 dBFS slope  -14.000 (model  14) f0 -10204.3  T i12 j0 pts 51 rms 0.01 Hz
+    -62.9 dBFS slope  +14.000 (model  14) f0  10204.3  T i12 j0 pts 51 rms 0.01 Hz
+    -66.6 dBFS slope  +21.000 (model  21) f0  15306.5  T i18 j0 pts 51 rms 0.01 Hz
+    -68.8 dBFS slope  -21.000 (model  21) f0 -15306.5  T i18 j0 pts 51 rms 0.01 Hz
+    -71.5 dBFS slope   +7.000 (model   7) f0   5102.2  T i6 j0 pts 51 rms 0.01 Hz
+    -73.2 dBFS slope   -7.000 (model   7) f0  -5102.2  T i6 j0 pts 51 rms 0.02 Hz
+    -78.7 dBFS slope  +28.000 (model  28) f0  20408.6  T i24 j0 pts 51 rms 0.02 Hz
+    -79.7 dBFS slope  -28.000 (model  28) f0 -20408.6  T i24 j0 pts 51 rms 0.02 Hz
+    -87.0 dBFS slope  +35.000 (model  35) f0  25510.8  T i30 j0 pts 12 rms 0.02 Hz
+    -89.8 dBFS slope  -35.000 (model  35) f0 -25510.8  T i30 j0 pts 12 rms 0.03 Hz
+   -110.0 dBFS slope   -4.997 (model   5) f0   5853.2  S i0 j921 pts 47 rms 0.93 Hz
+   -112.2 dBFS slope   -1.000 (model   1) f0 -22098.1  S i0 j184 pts 43 rms 0.89 Hz
+== data/slow_5358000.npz LO 5345923.9..5346073.8  tracks 5
+    -93.6 dBFS slope +159.000 (model 159) f0  13880.9  T i34 j0 pts 47 rms 0.06 Hz
+    -93.8 dBFS slope   -1.000 (model   1) f0   5801.3  S i0 j46 pts 51 rms 0.06 Hz
+   -103.2 dBFS slope -159.000 (model 159) f0 -13880.9  T i34 j0 pts 47 rms 0.22 Hz
+   -106.0 dBFS slope  +90.002 (model  90) f0  -5025.5  A i19 j1 pts 49 rms 0.36 Hz
+   -110.8 dBFS slope  -90.003 (model  90) f0   5025.5  A i19 j1 pts 49 rms 0.77 Hz
+== data/slow_5369850.npz LO 5357774.1..5357924.0  tracks 5
+    -79.2 dBFS slope  +14.000 (model  14) f0   9886.4  T i3 j0 pts 51 rms 0.02 Hz
+    -80.6 dBFS slope  -14.000 (model  14) f0  -9886.4  T i3 j0 pts 51 rms 0.02 Hz
+    -86.6 dBFS slope  +28.000 (model  28) f0  19772.8  T i6 j0 pts 51 rms 0.03 Hz
+    -90.4 dBFS slope  -28.000 (model  28) f0 -19772.9  T i6 j0 pts 51 rms 0.04 Hz
+    -91.8 dBFS slope   -1.000 (model   1) f0  -6048.5  S i0 j46 pts 51 rms 0.05 Hz
+== data/slow_7074000.npz LO 7061924.3..7062074.1  tracks 2
+   -106.0 dBFS slope +177.007 (model 177) f0 -26144.3  T i50 j0 pts 22 rms 0.34 Hz
+   -111.2 dBFS slope -176.998 (model 177) f0  26143.5  T i50 j0 pts 17 rms 0.35 Hz
+== data/slow_7155550.npz LO 7143474.0..7143623.9  tracks 11
+    -76.2 dBFS slope   +7.000 (model   7) f0   4842.5  T i2 j0 pts 51 rms 0.02 Hz
+    -80.4 dBFS slope  +28.000 (model  28) f0  19370.2  T i8 j0 pts 51 rms 0.02 Hz
+    -80.4 dBFS slope   -7.000 (model   7) f0  -4842.5  T i2 j0 pts 51 rms 0.02 Hz
+    -82.1 dBFS slope  -28.000 (model  28) f0 -19370.2  T i8 j0 pts 51 rms 0.02 Hz
+    -85.5 dBFS slope  -35.003 (model  35) f0 -24212.9  T i10 j0 pts 24 rms 0.18 Hz
+    -86.2 dBFS slope  +14.000 (model  14) f0   9685.1  T i4 j0 pts 51 rms 0.03 Hz
+    -86.5 dBFS slope  -14.000 (model  14) f0  -9685.1  T i4 j0 pts 51 rms 0.03 Hz
+    -90.2 dBFS slope  -21.000 (model  21) f0 -14527.6  T i6 j0 pts 51 rms 0.04 Hz
+    -90.6 dBFS slope  +35.000 (model  35) f0  24212.7  T i10 j0 pts 23 rms 0.04 Hz
+    -91.2 dBFS slope  +21.000 (model  21) f0  14527.6  T i6 j0 pts 51 rms 0.05 Hz
+   -113.3 dBFS slope   -1.001 (model   1) f0   9566.2  L i0 j149 pts 23 rms 0.66 Hz

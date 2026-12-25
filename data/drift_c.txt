@@ -1,0 +1,2 @@
+== 20m: 350 dwells, unexplained peaks/dwell 15.1; chains >=7: 0 (shuffled control 0)
+   not matched to a known clock: 0 

@@ -1,0 +1,27 @@
+p*LO - i*25M - j*fmod              clock x1.0      lines     93 hits    13 = 0.140
+     ('p14', 'i0', 'j23'): max -109.5 dBFS hit 1.00 n 4
+     ('p6', 'i-2', 'j18'): max -112.0 dBFS hit 1.00 n 8
+p*LO - i*25M - j*fmod              clock x1.0007   lines     96 hits     0 = 0.000
+p*LO - i*25M - j*fmod              clock x0.9991   lines    104 hits     0 = 0.000
+PWM via LO harmonic 1              clock x1.0      lines     38 hits    38 = 1.000
+PWM via LO harmonic 1              clock x1.0007   lines     30 hits     0 = 0.000
+PWM via LO harmonic 3              clock x1.0      lines     18 hits    18 = 1.000
+PWM via LO harmonic 3              clock x1.0007   lines     24 hits     0 = 0.000
+PWM via LO harmonic 5              clock x1.0      lines     18 hits    12 = 0.667
+PWM via LO harmonic 5              clock x1.0007   lines     17 hits     0 = 0.000
+PWM via LO harmonic 7              clock x1.0      lines     22 hits     0 = 0.000
+PWM via LO harmonic 7              clock x1.0007   lines     20 hits     0 = 0.000
+PWM via LO harmonic 9              clock x1.0      lines     17 hits     0 = 0.000
+PWM via LO harmonic 9              clock x1.0007   lines     16 hits     0 = 0.000
+PWM via LO harmonic 11             clock x1.0      lines     19 hits     2 = 0.105
+PWM via LO harmonic 11             clock x1.0007   lines     19 hits     0 = 0.000
+PWM via LO harmonic 13             clock x1.0      lines     12 hits     6 = 0.500
+PWM via LO harmonic 13             clock x1.0007   lines     14 hits     0 = 0.000
+58.33k via LO harmonic 1           clock x1.0      lines     37 hits     0 = 0.000
+58.33k via LO harmonic 1           clock x1.0007   lines     37 hits     0 = 0.000
+58.33k via LO harmonic 3           clock x1.0      lines     41 hits     4 = 0.098
+58.33k via LO harmonic 3           clock x1.0007   lines     38 hits     0 = 0.000
+58.33k via LO harmonic 5           clock x1.0      lines     40 hits     0 = 0.000
+58.33k via LO harmonic 5           clock x1.0007   lines     40 hits     0 = 0.000
+58.33k via LO harmonic 7           clock x1.0      lines     36 hits     0 = 0.000
+58.33k via LO harmonic 7           clock x1.0007   lines     41 hits     0 = 0.000

@@ -1,0 +1,6 @@
+== 60m: 200 dwells, unexplained peaks/dwell 18.2; chains >=7: 0 (shuffled control 0)
+   not matched to a known clock: 0 
+== 30m: 50 dwells, unexplained peaks/dwell 17.4; chains >=7: 0 (shuffled control 0)
+   not matched to a known clock: 0 
+== 17m: 100 dwells, unexplained peaks/dwell 21.9; chains >=7: 0 (shuffled control 0)
+   not matched to a known clock: 0 

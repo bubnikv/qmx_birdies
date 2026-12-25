@@ -1,0 +1,58 @@
+20m offset bin kHz | n | hits>12dB | strongest dBFS (p)
+      0-20      130  128 -61.7(p28,6.9k)  -65.7(p30,12.4k)  -68.9(p30,18.2k)
+     20-23.5     38   38 -61.9(p28,21.3k)  -73.4(p48,20.4k)  -74.7(p28,21.3k)
+   23.5-24.5      8    8 -80.4(p46,24.0k)  -80.9(p25,24.4k)  -81.4(p46,24.0k)
+   24.5-26       12    7 -88.5(p14,24.5k)  -88.7(p14,24.5k)  -92.8(p60,24.8k)
+     26-30       26    0 
+     30-48      114    1 -122.7(p87,40.5k)
+     48-96      336    5 -100.4(p65,54.1k)  -119.3(p91,92.7k)  -120.2(p91,92.7k)
+     96-150     374    2 -119.9(p23,101.7k)  -122.5(p44,110.6k)
+  amplitude by p:
+   p=  7 q=  4 n= 12 max  -77.4 med  -79.5 dBFS  hit 1.00
+   p= 14 q=  8 n=  6 max  -73.7 med  -75.2 dBFS  hit 1.00
+   p= 16 q=  9 n=  4 max  -83.8 med  -84.8 dBFS  hit 1.00
+   p= 21 q= 12 n=  4 max  -81.2 med  -84.2 dBFS  hit 1.00
+   p= 23 q= 13 n=  4 max  -78.3 med  -81.3 dBFS  hit 1.00
+   p= 25 q= 14 n=  2 max  -70.7 med  -72.4 dBFS  hit 1.00
+   p= 28 q= 16 n=  2 max  -61.7 med  -65.9 dBFS  hit 1.00
+   p= 30 q= 17 n=  4 max  -65.7 med  -69.5 dBFS  hit 1.00
+   p= 32 q= 18 n=  4 max  -69.9 med  -75.4 dBFS  hit 1.00
+   p= 35 q= 20 n=  2 max  -78.9 med  -79.1 dBFS  hit 1.00
+   p= 37 q= 21 n=  2 max  -77.9 med  -79.9 dBFS  hit 1.00
+   p= 39 q= 22 n=  2 max  -76.6 med  -78.7 dBFS  hit 1.00
+   p= 41 q= 23 n=  2 max  -76.3 med  -80.9 dBFS  hit 1.00
+   p= 42 q= 24 n=  2 max  -72.2 med  -73.7 dBFS  hit 1.00
+   p= 44 q= 25 n=  2 max  -69.7 med  -71.8 dBFS  hit 1.00
+   p= 49 q= 28 n=  2 max  -79.6 med  -80.8 dBFS  hit 1.00
+   p= 50 q= 28 n=  2 max  -69.5 med  -74.5 dBFS  hit 1.00
+   p= 51 q= 29 n=  2 max  -77.8 med  -80.0 dBFS  hit 1.00
+   p= 53 q= 30 n=  2 max  -81.0 med  -81.7 dBFS  hit 1.00
+   p= 55 q= 31 n=  2 max  -79.5 med  -85.0 dBFS  hit 1.00
+   p= 56 q= 32 n=  2 max  -74.5 med  -75.1 dBFS  hit 1.00
+   p= 57 q= 32 n=  2 max  -85.0 med  -85.1 dBFS  hit 1.00
+   p= 58 q= 33 n=  2 max  -73.2 med  -80.1 dBFS  hit 1.00
+   p= 63 q= 36 n=  2 max  -86.6 med  -88.0 dBFS  hit 1.00
+   p= 66 q= 37 n=  2 max  -78.3 med  -80.3 dBFS  hit 1.00
+   p= 67 q= 38 n=  2 max  -88.6 med  -92.7 dBFS  hit 1.00
+   p= 68 q= 39 n=  2 max  -79.1 med  -80.0 dBFS  hit 1.00
+   p= 70 q= 40 n=  2 max  -82.3 med  -83.9 dBFS  hit 1.00
+   p= 72 q= 41 n=  2 max  -80.1 med  -81.9 dBFS  hit 1.00
+   p= 73 q= 41 n=  2 max  -85.0 med  -87.2 dBFS  hit 1.00
+   p= 75 q= 42 n=  4 max  -80.7 med  -85.0 dBFS  hit 1.00
+   p= 76 q= 43 n=  2 max  -82.2 med  -82.8 dBFS  hit 1.00
+   p= 77 q= 44 n=  2 max  -92.3 med  -96.0 dBFS  hit 1.00
+   p= 84 q= 47 n=  2 max  -84.7 med  -87.3 dBFS  hit 1.00
+   p= 86 q= 49 n=  2 max  -87.5 med  -88.0 dBFS  hit 1.00
+   p= 89 q= 50 n=  4 max  -90.3 med  -93.2 dBFS  hit 1.00
+   p= 91 q= 51 n=  2 max  -83.5 med  -83.9 dBFS  hit 1.00
+   p= 93 q= 53 n=  2 max  -92.1 med  -95.5 dBFS  hit 1.00
+   p=100 q= 56 n=  4 max  -88.5 med  -93.4 dBFS  hit 1.00
+   p=101 q= 57 n=  2 max  -91.9 med  -92.7 dBFS  hit 1.00
+   p=106 q= 60 n=  2 max -100.6 med -109.3 dBFS  hit 0.50
+   p=110 q= 62 n=  4 max  -96.9 med -102.0 dBFS  hit 1.00
+   p=114 q= 64 n=  2 max  -94.9 med  -97.1 dBFS  hit 1.00
+   p=118 q= 67 n=  2 max  -98.6 med -102.5 dBFS  hit 1.00
+   p=121 q= 69 n=  2 max  -99.2 med -105.8 dBFS  hit 1.00
+   p=124 q= 70 n=  2 max -108.0 med -109.3 dBFS  hit 1.00
+   p=125 q= 70 n=  4 max  -98.9 med -102.1 dBFS  hit 0.75
+   p=128 q= 73 n=  2 max -102.5 med -109.2 dBFS  hit 1.00

@@ -1,0 +1,7 @@
+40m tau 10 s: birdies -65 dBFS, residual -71 dB; strongest 20769 Hz -71 dBFS
+     +0dB@0Hz: carrier -29.2 dB, side error -33
+     +0dB@0.01Hz: carrier -5.6 dB, side error -41
+     +0dB@0.1Hz: carrier -0.1 dB, side error -29
+     +0dB@1Hz: carrier +0.0 dB, side error -49
+     +20dB@0.1Hz: carrier -0.0 dB, side error -32
+     +20dB@1Hz: carrier +0.0 dB, side error -50

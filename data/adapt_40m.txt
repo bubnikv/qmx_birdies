@@ -1,0 +1,2 @@
+40m pass 0: n 16 table only  -31.6 dB (90% -24.0) -> self-corrected  -48.1 dB (90% -42.9); equal station on birdie: median -2.0 dB, 10-90% -4.7..+1.6
+40m pass 1: n 20 table only  -28.4 dB (90% -23.3) -> self-corrected  -55.8 dB (90% -39.3); equal station on birdie: median -2.4 dB, 10-90% -11.8..+1.3
