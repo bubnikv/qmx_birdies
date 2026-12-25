@@ -24,7 +24,7 @@ For each LO harmonic p and clock F, d = p·LO − round(p·LO/F)·F. If 250 Hz <
 |---|---|---|
 | 25 MHz | 1…160 | TCXO harmonics |
 | 24.579832 MHz | 1…40 | I2S master clock of the audio converters |
-| 116.3435 kHz | 1, 3, 5 | switching supply |
+| 116.3435 kHz | 1, 3, 5, 7, 9, 11 | switching supply; enters at the mixer input, which responds to odd LO harmonics |
 
 Lines closer than 1.5 Hz to one already listed are left out. DC is tracked as an extra line so that it does not disturb the others, but it is not subtracted. A typical dial has about 7 to 25 lines, at most 160.
 

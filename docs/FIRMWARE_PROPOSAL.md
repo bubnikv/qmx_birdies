@@ -28,7 +28,7 @@ A birdie appears at f = ±(p·LO − F), p = 1, 2, 3…, where F is a multiple o
 | TCXO | i · 25 MHz | 1 to 300 | up to −62 dBFS |
 | I2S master clock | k · 25 MHz · 117/119 | 1 to 60 | up to −80 |
 | TCXO with ADC modulator clock | i · 25 MHz ± j · 25 MHz · 117/476, j = 1 to 8 | 1 to 100 | up to −88 |
-| Supply PWM | m · 168 MHz / 1444 | 1, 3, 5, 7, 9 | up to −83 |
+| Supply PWM | m · 168 MHz / 1444 | 1, 3, 5, 7, 9 | up to −90 |
 
 Every clock comes from the 25 MHz TCXO. Its error therefore cancels, and no calibration or table per radio is needed.
 
