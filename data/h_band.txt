@@ -1,9 +1,0 @@
-===== band
-k=4 (98 MHz) p=7: noise +4.5 dB, centre +0.7 kHz, half width Gauss 32 Lorentz 31 kHz; carrier [-89. -89. -90. -90. -91. -91. -92. -93.]; pedestal total -87 dBFS; volume zero minus set: -0.01 dB
-k=5 (123 MHz) p=17: noise +3.2 dB, centre +1.2 kHz, half width Gauss 35 Lorentz 34 kHz; carrier [-90. -90. -90. -90. -92. -92. -95. -95.]; pedestal total -88 dBFS; volume zero minus set: -0.01 dB
-k=6 (147 MHz) p=7: noise +6.0 dB, centre +1.4 kHz, half width Gauss 59 Lorentz 62 kHz; carrier [-77. -77. -76. -76. -76. -76. -78. -78.]; pedestal total -81 dBFS; volume zero minus set: -0.01 dB
-k=11 (270 MHz) p=19: noise +5.6 dB, centre +1.5 kHz, half width Gauss 93 Lorentz 115 kHz; carrier [-79. -79. -79. -79. -80. -80. -80. -81.]; pedestal total -79 dBFS; volume zero minus set: +0.01 dB
-k=13 (320 MHz) p=15: noise +7.7 dB, centre +1.4 kHz, half width Gauss 93 Lorentz 114 kHz; carrier [-76. -76. -75. -75. -75. -75. -76. -76.]; pedestal total -73 dBFS; volume zero minus set: -0.01 dB
-k=14 (344 MHz) p=19: noise +1.5 dB, centre +12.6 kHz, half width Gauss 81 Lorentz 94 kHz; carrier [-93. -93. -89. -89. -87. -87. -90. -90.]; pedestal total -89 dBFS; volume zero minus set: +0.02 dB
-k=18 (442 MHz) p=31: noise +1.7 dB, centre +1.4 kHz, half width Gauss 100 Lorentz 121 kHz; carrier [-93. -93. -93. -93. -93. -93. -94. -94.]; pedestal total -86 dBFS; volume zero minus set: -0.01 dB
-all, volume zero minus set: median -0.00, sd 0.09 dB

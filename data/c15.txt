@@ -1,1 +1,0 @@
-15m: noise -128.3 dBFS/bin(~7.8Hz ENBW), sources 332: T 114 (max -62), M 4 (max -87), A 174 (max -88), S 38 (max -98), U 2 (max -105)

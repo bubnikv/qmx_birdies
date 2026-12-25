@@ -1,4 +1,0 @@
-LO 10.135143 f  -1481.8 -102.5 dBFS N=84 b/c=0.05408: no N multiple; p=185=2.20N j+0
-LO 10.130933 f  -2097.3 -102.8 dBFS N=84 b/c=0.03994: no N multiple; 
-LO 10.120889 f  -7416.7 -105.1 dBFS N=84 b/c=0.00619: no N multiple; 
-30m strong leftovers 3 explained by p=k*N: 0 ; chance expectation per line 0.0000

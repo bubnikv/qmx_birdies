@@ -1,6 +1,0 @@
-20m h=0 dials - pred -104/-87/-59 meas -104/-87/-59 n 699
-20m h=1k dials 243 pred -109/-105/-76 meas -106/-97/-62 worse>3dB 5%
-20m h=2k dials 117 pred -109/-106/-86 meas -106/-102/-76 worse>3dB 6%
-20m h=3k dials 76 pred -110/-107/-86 meas -106/-103/-89 worse>3dB 5%
-20m h=4k dials 54 pred -110/-108/-105 meas -107/-103/-92 worse>3dB 6%
-20m h=5k dials 42 pred -110/-109/-105 meas -107/-103/-92 worse>3dB 6%

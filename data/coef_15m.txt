@@ -1,5 +1,0 @@
-== 15m: 157 T sources; |A+|-|A-| dB and psi by p mod 4 (sources >15 dB over noise)
-  p%4=0: n  46  imbalance  -0.7 (10-90% -7..+5)  psi mean  -65 concentration 0.84 | cQ/cI dB -2.9
-  p%4=1: n  38  imbalance  -4.9 (10-90% -17..+4)  psi mean +136 concentration 0.38 | cQ/cI dB +2.0
-  p%4=2: n  41  imbalance  -0.8 (10-90% -7..+5)  psi mean -124 concentration 0.82 | cQ/cI dB +4.2
-  p%4=3: n  32  imbalance  +3.3 (10-90% -6..+14)  psi mean +155 concentration 0.39 | cQ/cI dB +1.1

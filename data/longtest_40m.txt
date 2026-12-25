@@ -1,2 +1,0 @@
-40m pass 0 (+14 min from curves): combs  16, residual dB 10/50/90% -38.2/-31.0/-24.3, power vs model median -0.12 dB
-40m pass 1 (+43 min from curves): combs  20, residual dB 10/50/90% -35.4/-28.5/-23.6, power vs model median -0.16 dB

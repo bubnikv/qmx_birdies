@@ -1,5 +1,0 @@
-30m: grid 39 dials measured total median -100, 90% -94, worst -93; random centres 13: median -102, 90% -71, worst -67 -> after retuning median -102, 90% -94, worst -94; better by >3 dB 3, worse by >3 dB 0; audio flags 0
-20m: grid 243 dials measured total median -108, 90% -103, worst -76; random centres 81: median -105, 90% -85, worst -76 -> after retuning median -107, 90% -102, worst -77; better by >3 dB 32, worse by >3 dB 6; audio flags 0
-17m: grid 73 dials measured total median -103, 90% -95, worst -85; random centres 24: median -96, 90% -87, worst -73 -> after retuning median -102, 90% -95, worst -85; better by >3 dB 11, worse by >3 dB 0; audio flags 0
-15m: grid 335 dials measured total median -104, 90% -97, worst -64; random centres 111: median -102, 90% -86, worst -61 -> after retuning median -105, 90% -98, worst -71; better by >3 dB 53, worse by >3 dB 12; audio flags 0
-GRIDDONE

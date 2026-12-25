@@ -1,7 +1,0 @@
-Schematic review (G4GIR searchable Rev 1b, 17 Feb 2025), see REPORT for evidence.
-25 MHz: TCXO -> 74AHC1G00 -> one net to both MS5351M XA and STM32 PH0. MS5351M VDD+VDDO, TCXO and gate share one node (L201 47u, 2x0.1u).
-QSD 74CBT3253 and LM4562 on unfiltered VCC (5 V buck). CLK0/CLK1 have no series resistors.
-RX path DC feeds: R510 10k from +12V (buck inputs) onto the RX switch node; R515/R517 1k from VCC via 47u (PIN diodes).
-Preamp is non-inverting: gain 1+2*470/100=10.4 falling to 1, i.e. a -20 dB shelf, not a pole to infinity; then 94 ohm/10n = 169 kHz pole.
-MCLK/BCK/WS run to PCM1804 and CS4334. USB D+/D- no series parts. I2C 1k pull-ups, shared with EEPROM.
-Third buck: TX_BIAS. LCD parallel bus + backlight FET LCD_LED on VCC. R518 100k from CLK2 to antenna side.

@@ -1,3 +1,0 @@
-60m: 113 dials, median spacing 1970 Hz, farthest needed 1000; predicted total birdie power dBFS (median / 90% / worst): as tuned -100/-80/-65  grid -119/-91/-78
-30m: 39 dials, median spacing 1545 Hz, farthest needed 1000; predicted total birdie power dBFS (median / 90% / worst): as tuned -97/-84/-66  grid -101/-95/-94
-17m: 73 dials, median spacing 1660 Hz, farthest needed 1000; predicted total birdie power dBFS (median / 90% / worst): as tuned -95/-88/-62  grid -108/-94/-90

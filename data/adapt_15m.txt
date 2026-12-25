@@ -1,1 +1,0 @@
-15m pass 0: n 30 table only  -34.4 dB (90% -23.3) -> self-corrected  -51.0 dB (90% -36.3); equal station on birdie: median -1.7 dB, 10-90% -5.5..+1.1

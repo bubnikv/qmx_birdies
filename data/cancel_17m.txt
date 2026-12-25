@@ -1,1 +1,0 @@
-17m: 6 dwells; strongest birdie median -79 -> -104 dBFS (median reduction 22 dB, worst 19); a station of equal strength exactly on the birdie comes out at -5.2 dB (10-90%: -10.1..+1.0)

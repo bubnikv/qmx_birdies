@@ -1,9 +1,0 @@
-20m  25 MHz family: 21/21 predicted birdies seen, 0/63 at control positions; strongest -63 dBFS; noise near centre -115
-     retuning by <=1 kHz: centre 14.2864 MHz -60 -> -60 dBFS (-700 Hz); centre 14.2620 MHz -107 -> -107 dBFS (-1000 Hz)
-
-RESULT
-1. 25 MHz law      : CONFIRMED  21/21 predicted, 0/63 control, position error 0.00 Hz
-2. sample rate     : 48007.48 Hz from the birdies (reference radio 48007.48)
-3. supply PWM      : CONFIRMED  best 168 MHz/1444 = 116343.5 Hz (reference 168 MHz/1444), 7/7 seen, wrong side 0/7
-4. small retuning  : median improvement at bad spots 0 dB
-   audio dropouts 0

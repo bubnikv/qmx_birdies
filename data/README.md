@@ -1,0 +1,50 @@
+# Data
+
+Results from one QMX, firmware 1_04_007, 50 Ω dummy load unless the name says otherwise. Bands: 60, 40, 30, 20, 17, 15 m. LO = dial − 12 kHz. Levels in dBFS: 0 dBFS is the largest signal the audio input can carry.
+
+## `birdie_levels_<band>.csv`: all birdies found
+
+The main result. One row per birdie family member, strongest first. Use it to see which dial frequencies are bad and why. `src/birdies.py` and the chart `docs/fig/fig_levels.png` read it.
+
+| Column | Meaning |
+|---|---|
+| `family` | cause: **T** 25 MHz reference, **M** audio master clock, **A** 25 MHz mixed with the audio modulator clock, **S** supply converter, **U** 58.333 kHz timer, **L** audio sample clock |
+| `p` | LO harmonic; the birdie moves p Hz per Hz of tuning |
+| `i`, `j` | multiples of the clocks: T = i·25 MHz; A = i·25 MHz + j·6.144958 MHz; M = j·24.579832 MHz; S = j·116.34349 kHz; U = j·58.333 kHz; L = j·48.007 kHz |
+| `LO_zero_MHz` | LO at which it falls on the centre; add 0.012 for the dial. Around this point it is inside the received window |
+| `hits`, `lines` | seen in this many of so many places where it was predicted and clear of others |
+| `max_dBFS`, `median_dBFS` | strongest and typical level |
+
+*Example:* `T,28,16,0,14.285714,…,-61.7`: 28 × LO meets 16 × 25 MHz at dial 14.297714 MHz, up to −61.7 dBFS.
+
+## `quiet_dials_<band>.csv`: where to put the panadapter
+
+For any centre in the band there is a row within 1 kHz whose predicted birdie power is within 1 dB of the best available there. Made by `src/gridopt.py`; `python src/gridopt.py pick 14285000` looks one up.
+
+| Column | Meaning |
+|---|---|
+| `centre_Hz`, `dial_Hz` | panadapter centre (LO) and the dial to set |
+| `pred_total_dBFS`, `pred_strongest_dBFS` | predicted power of all birdies in the window, and of the strongest |
+
+## `check_*.json`, `supply_lines_*.json`: reference for other radios and modifications
+
+Results of `src/qmx_birdie_check.py`, with a dummy load and with the antenna connector shorted. Compare your own run, or before and after a modification:
+`python src/compare_checks.py data/check_dummy_load.json mine.json`
+
+In each band: `lines` = [LO harmonic, audio frequency Hz, level at +f, level at −f]; `supply` = [harmonic of 116.343 kHz, MHz, dBFS, dB above noise]; `tested`/`seen` = predicted birdies looked for and found, `control_*` the same at positions where none should be. The `supply_lines_*` files hold only the supply lines, for an open connector and a dummy load.
+
+## `blind_test_predictions.json`: evidence
+
+Birdies predicted for 68 random dials before the radio was tuned there. SHA-256 begins `4f8e6cf3514370a1`. `table` = [level, audio frequency, family, p, i, j]. Result in `docs/REPORT.md`, *Blind exam*.
+
+## `pll_settings_log.csv`: evidence
+
+Every synthesizer setting sent to the radio during the measurements and what it reported back. `command` is `tune` (dial frequency) or `PL` (registers). LO = 25 MHz·(a + b/c)/N. `src/qmx.py` appends to it.
+
+## `line_amplitude_phase_<band>.json`: this radio only
+
+Amplitude and phase of the 25 MHz birdies, as polynomials over the audio frequency divided by 20 kHz. Research data: they depend on the radio and the antenna. The suppressor does not need them.
+
+## `work/`: not in the repository
+
+Raw IQ recordings (2.7 GB), intermediate arrays and printed output, written by the scripts. Scripts that evaluate recordings need new ones.

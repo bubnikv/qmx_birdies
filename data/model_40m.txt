@@ -1,5 +1,0 @@
-40m 14 combs 148 line pairs
-== 40m
-   held-out curve dwells: n 70, comb power median -73 dBFS, residual dB 10/50/90% -37.9/-26.9/-14.4, worst -5.8
-   campaign passes (other LOs, other run): n 60, comb power median -72 dBFS, residual dB 10/50/90% -35.9/-31.2/-16.0, worst -12.2
-   original sweeps, random dials, RF-verified: n 15, comb power median -74 dBFS, residual dB 10/50/90% -41.5/-33.6/-25.4, worst -22.8

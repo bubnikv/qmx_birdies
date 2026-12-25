@@ -1,2 +1,0 @@
-20m: after 3.9 min: change -43.5 dB (worst -36.7), level -0.010 dB, n 20  |  after 7.7 min: change -52.1 dB (worst -45.7), level +0.011 dB, n 20
-15m: after 3.9 min: change -41.1 dB (worst -35.2), level -0.000 dB, n 16  |  after 7.7 min: change -46.5 dB (worst -40.9), level +0.006 dB, n 16

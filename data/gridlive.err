@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "C:\data\src\qmx_birdies\grid_live.py", line 19, in <module>
-    best=np.array([min((c[i],E[np.argmin(abs(E[:,1]-g[i])),7]) for i in np.where(abs(g-x)<=1000)[0])[1] for x in C[:,1]])
-                   ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ValueError: min() iterable argument is empty

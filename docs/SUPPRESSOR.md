@@ -1,0 +1,75 @@
+# Phase-coherent birdie suppressor for the QMX
+
+Code: `src/cpp/BirdieSuppressor.h`, `src/cpp/BirdieSuppressor.cpp`, `src/cpp/PllSetting.h` (C++17, no dependencies). Tests: `src/cpp/tests.cpp`. File tool: `src/cpp/run_file.cpp`. Build: `src/cpp/build.bat`.
+
+## Idea
+
+The birdies of the QMX are not random. All its clocks come from one 25 MHz TCXO, so every birdie has a frequency that can be calculated exactly from the synthesizer registers. What is unknown is the amplitude and phase of each one: they depend on the radio, the band and the antenna. So:
+
+- **frequency: calculated**, never searched for or tracked;
+- **amplitude and phase: tuned automatically**, starting from zero after every retune.
+
+No table measured on a particular radio is needed. The suppressor subtracts a sine wave; it is not a notch, and it does not remove the signals or the noise next to a birdie.
+
+## Input
+
+- IQ samples, I = left, Q = right, as they come from USB. True rate 25 MHz·117/(17·28·128) = 48007.484 Hz.
+- `PL;` over CAT gives N, a, b, c. The exact LO is 25 MHz·(a + b/c)/N. The dial minus 12 kHz is not good enough: the firmware rounds by up to about 4 Hz, and the error is multiplied by the LO harmonic.
+
+## Which frequencies
+
+For each LO harmonic p and clock F, d = p·LO − round(p·LO/F)·F. If 250 Hz < |d| < 23 kHz, there are lines at +d and −d.
+
+| Clock F | p | Origin |
+|---|---|---|
+| 25 MHz | 1…160 | TCXO harmonics |
+| 24.579832 MHz | 1…40 | I2S master clock of the audio converters |
+| 116.3435 kHz | 1, 3, 5 | switching supply |
+
+Lines closer than 1.5 Hz to one already listed are left out. DC is tracked as an extra line so that it does not disturb the others, but it is not subtracted. A typical dial has about 7 to 25 lines, at most 160.
+
+## Tuning
+
+1. **Settle.** After a retune, 0.2 s pass unchanged: the audio lags the CAT answer by about 0.13 s.
+2. **Acquire, 0.256 s.** Samples still pass unchanged. All lines are fitted together by Hann-weighted least squares, so that lines a few Hz apart do not disturb each other. The remainder gives the noise.
+3. **Track.** For every block of 1024 samples (21 ms) and every line:
+   - e = input − sum of all lines; c = mean of e·exp(−j2πft);
+   - a ← a + g·c, with g = block length · max(2/t, 1/T), t = time since the start.
+
+   This is an average since the start that favours recent samples, until the averaging time T takes over. A plain average (1/t) was tried first: when some audio from before the retune got into step 2, suppression stayed at 25–40 dB for seconds. With 2/t such an error fades as 1/t².
+4. **Protection.** One step is limited to 4 sigma of the noise plus half the present amplitude, so a strong signal passing over a line cannot throw it off.
+5. **Gate.** A line is subtracted only while its amplitude exceeds 4 sigma of its own estimation error (2.8 sigma to keep it). A birdie that is not there costs nothing.
+
+## The averaging time T
+
+It decides what happens to a real carrier that sits on a birdie. Measured by adding a carrier to recordings:
+
+| Carrier's distance from the birdie | T = 10 s | T = 30 s |
+|---|---|---|
+| exactly on it | loses 29–34 dB | loses 8–9 dB (within the 90 s test) |
+| 0.01 Hz | −5.6 dB | −1.5 dB |
+| 0.1 Hz | −0.1 dB | none |
+| 1 Hz | none | none |
+
+A carrier staying exactly on a birdie for much longer than T is removed whatever T is: nothing distinguishes the two. The default is 10 s.
+
+## Results
+
+Dummy load, live radio recordings of 90 s, worst comb of each band, T = 10 s. "Residual" is the power of the birdies after suppression against before.
+
+| Band | first second | 3–6 s | 60–85 s | CPU, one core |
+|---|---|---|---|---|
+| 40 m | −75 dB | −77 dB | −66 dB | 0.7 % |
+| 20 m | −78 dB | −73 dB | −65 dB | 0.7 % |
+| 15 m | −80 dB | −83 dB | −75 dB | 0.7 % |
+
+These residuals are at the level of the noise. The longest call took 1.2 ms (the least-squares fit), against 10.7 ms of audio in a 512-sample block. With the 1/t average C++ matched the Python reference within 2.5 dB (15 m first second: C++ 23 dB better, its gate opens in time); the table is with 2/t.
+
+Right after a band change the birdies are already stable: 40 m within 0.1 dB and 0.3° after 0.1 s; 20 m creeps by 0.5 dB and 1.5° over about 4 s, which limits suppression there to 44–49 dB in the first seconds.
+
+## What it cannot do
+
+- **Noise bands**, where the LO meets a clock jitter pedestal: shift the LO instead.
+- **Dense combs near the LO** (lines a few Hz apart): shift the LO.
+- **Unlisted lines.** Weak lines of other origin remain, mostly below −110 dBFS.
+- **Real antenna: not measured yet.** All results are with a dummy load.
