@@ -59,13 +59,15 @@ Dummy load, live radio recordings of 90 s, worst comb of each band, T = 10 s. "R
 
 | Band | first second | 3–6 s | 60–85 s | CPU, one core |
 |---|---|---|---|---|
-| 40 m | −75 dB | −77 dB | −66 dB | 0.7 % |
-| 20 m | −78 dB | −73 dB | −65 dB | 0.7 % |
-| 15 m | −80 dB | −83 dB | −75 dB | 0.7 % |
+| 40 m | −75 dB | −77 dB | −66 dB | 0.18 % |
+| 20 m | −78 dB | −73 dB | −65 dB | 0.18 % |
+| 15 m | −80 dB | −83 dB | −75 dB | 0.30 % |
 
-These residuals are at the level of the noise. The longest call took 1.2 ms (the least-squares fit), against 10.7 ms of audio in a 512-sample block. With the 1/t average C++ matched the Python reference within 2.5 dB (15 m first second: C++ 23 dB better, its gate opens in time); the table is with 2/t.
+These residuals are at the level of the noise. The longest call normally takes 0.1 to 0.5 ms (the least-squares fit), against 10.7 ms of audio in a 512-sample block. With the 1/t average C++ matched the Python reference within 2.5 dB (15 m first second: C++ 23 dB better, its gate opens in time); the table is with 2/t.
 
 Right after a band change the birdies are already stable: 40 m within 0.1 dB and 0.3° after 0.1 s; 20 m creeps by 0.5 dB and 1.5° over about 4 s, which limits suppression there to 44–49 dB in the first seconds.
+
+**Speed.** The two inner loops work on 16 samples at a time, four floats per instruction, with SSE2 on x86 and NEON on ARM; other CPUs use plain C++ (define `QMX_SUPPRESSOR_NO_SIMD` to force it). The rotations of each line are prepared once per retune, so a block needs only one sine and cosine per line and loop. That is 4 to 5 times faster than the first version, with the same output (difference −185 dBFS). AVX2 would gain only another 20 %. NEON is compiled for 32 and 64 bit ARM but has not been run.
 
 ## What it cannot do
 

@@ -6,3 +6,6 @@ __pycache__/
 # raw IQ recordings, intermediate arrays and printed output (2.7 GB)
 data/work/*
 !data/work/.gitkeep
+*.dll
+*.exp
+*.lib
