@@ -60,6 +60,9 @@ Copy `src/`, `docs/REPRODUCE.md` and `requirements.txt` to an empty folder, with
 - Read the PLL registers after every setting; drop data whose LO is uncertain.
 - Discard at least 130 ms of audio after a retune.
 - On Windows use the WDM-KS sound device; other paths may resample.
+- After a `PL` command with another output divider N, a normal tune within the band keeps the old N, and `PL;` then reports a wrong LO. Set N back explicitly (`qmx.py` does) and read it back.
+- Firmware 1_04_007 silently ignores `PL` when it would move the LO more than about 500 Hz from the dial's own LO. Tune the dial next to the target first.
+- Programs that stream IQ may leave the radio in IQ mode off when they stop (SDRIAK's libqmx sends `Q90;`). Check `Q9` before and after, and restore the state the radio had.
 - Every hit rate needs a control at shifted frequencies.
 - Test a model only on recordings it was not fitted to.
 
