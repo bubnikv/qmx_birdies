@@ -274,4 +274,6 @@ Scripts are in `src/`; those of single experiments in `src/experiments/`.
 `qmx.py` radio access; `model.py`, `residual.py` frequencies; `phasors.py` amplitude and phase; `adapt.py` table-based canceller (replaced by `src/cpp`, see `SUPPRESSOR.md`); `birdies.py` predictor and planner; `gridopt.py` retuning grid; `blind.py`, `identify3.py`, `drifttracks.py`, `vcotest.py` clock census; `qmx_birdie_check.py` stand-alone check for other radios; `curves.py`, `longsweep.py`, `alias_rec.py` recorders. SDR++ proposal: `SDRPP_DESIGN.md`.
 
 ## Sources
+Ideas, group messages and who they came from: [CREDITS.md](CREDITS.md).
+
 [QMX page](https://qrp-labs.com/qmx.html), [CAT manual](https://qrp-labs.com/images/qmx/manuals/cat_1_04_004.pdf), [operating manual](https://qrp-labs.com/images/qmx/manuals/operation_1_04_004.pdf), [QDX manual](https://qrp-labs.com/images/qdx/manual_1_12.pdf), [PCM1804](https://www.ti.com/lit/ds/symlink/pcm1804.pdf), [Si5351 spurs, LA3PNA](https://la3pna.com/2016/12/31/si5351-spurius-preformance/), [qmx-panadapter](https://github.com/SteffenLav/qmx-panadapter)

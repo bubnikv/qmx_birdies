@@ -32,7 +32,7 @@ All lines: `data/birdie_levels_<band>.csv`. For one dial: `python src/birdies.py
 
 ## The formula, and who found it
 
-Zhenxing Han, N6HAN, published f = |Fx − n·LO| on [25 January 2026](https://groups.io/g/QRPLabs/message/161605), fitted on 40, 20 and 15 m, together with the idea of using a nearby clean LO and shifting digitally. Anders Helmersson used the same law for 10 m and proposed clean LOs with small denominators. This work found it independently, then identified the sources: all five of N6HAN's Fx match a clock below within 0.15 ppm.
+Zhenxing Han, N6HAN, published f = |Fx − n·LO| on [25 January 2026](https://groups.io/g/QRPLabs/message/161605), fitted on 40, 20 and 15 m, together with the idea of using a nearby clean LO and shifting digitally. Anders Helmersson [used the same law for 10 m](https://groups.io/g/QRPLabs/message/162233) and [proposed clean LOs with small denominators](https://groups.io/g/QRPLabs/message/162243). All credits: [CREDITS.md](CREDITS.md). This work found it independently, then identified the sources: all five of N6HAN's Fx match a clock below within 0.15 ppm.
 
 | Clock | Frequency | From |
 |---|---|---|
@@ -48,28 +48,38 @@ The exact LO is 25 MHz·(a + b/c)/N, with the registers read by the CAT command 
 
 ## Cause by cause
 
+<a id="src-25mhz"></a>
+
 ### 1. Harmonics of 25 MHz: up to −62 dBFS
 - **How:** the detector is a switch driven by the LO, so it also receives at multiples of the LO. A harmonic of the reference near p·LO becomes an audio tone. Seen up to p of about 300.
 - **Entry, most likely:** the LO switching edges, disturbed through the supply that the synthesizer shares with the 25 MHz gate. Levels grow with frequency as a fixed timing error would. Not proven.
-- **Who:** reception on LO harmonics was named by several people on the group, among them Ryuji Suzuki, AB1WX, who also sorted the causes.
+- **Who:** Anders Helmersson [named the 25 MHz crystal and an LO harmonic](https://groups.io/g/QRPLabs/message/162233) for a 10 m birdie; Ryuji Suzuki, AB1WX, [explained reception on LO harmonics](https://groups.io/g/QRPLabs/message/161776) and sorted the causes.
 - **Remedy:** other LO; suppressor; hardware B and C.
+
+<a id="src-audio"></a>
 
 ### 2. Audio clocks: lines up to −80 dBFS, and noise bands
 - **Lines** where p·LO meets a multiple of MCLK (strongest near 14.242 and 14.057 MHz), and weaker ones where 25 MHz mixes with the 6.145 MHz modulator clock (up to −88).
-- **Noise bands:** near the same meeting points the noise rises over 30 to 110 kHz each side: 21.315 MHz (+8 to +11 dB), 14.242 (+6), 21.080 (+6), 14.058 (+4), 7.241 (+4), USB dial. This explains 94 % of the changes of the noise floor. AB1WX first tied such bands to the I2S clock. Clock jitter fits better than data noise, but is not proven.
-- **ADC folding** was suspected (also by the owner of this radio). It is **not** the main path: these lines fall off beside the centre as only a signal before the preamp filter can.
+- **Noise bands:** near the same meeting points the noise rises over 30 to 110 kHz each side: 21.315 MHz (+8 to +11 dB), 14.242 (+6), 21.080 (+6), 14.058 (+4), 7.241 (+4), USB dial. This explains 94 % of the changes of the noise floor. Reported by Reiner and Roelof Bakker, PA0RDT; AB1WX [tied them to the audio clock and its data](https://groups.io/g/QRPLabs/message/161776). How the noise arises is open.
+- **ADC folding** was suspected, among others by Vojtech Bubnik, OK1IAK, owner of this radio (quoted [here](https://groups.io/g/QRPLabs/message/161673)); a [comparison with the Elecraft KX2](https://groups.io/g/QRPLabs/message/166836) followed. It is **not** the main path: these lines fall off beside the centre as only a signal before the preamp filter can.
 - **Remedy:** other LO for both; suppressor for the lines only; hardware F.
+
+<a id="src-supply"></a>
 
 ### 3. Supply converters: about −90 dBFS
 - **How:** harmonics of 116.343 kHz arrive at the detector *input* like a radio signal, so they appear on one side only and stay at fixed radio frequencies: 5.2355, 5.3518, 7.0970, 7.2133, 10.1219 MHz and more.
-- **Who:** QRP Labs designed the frequency to be movable; Hans Summers wrote that this code was not enabled, and that avoidance is on the to-do list.
+- **Who:** QRP Labs designed the frequency to be movable; Hans Summers wrote that this code was not enabled, and that [avoidance is on the to-do list](https://groups.io/g/QRPLabs/message/179853).
 - **Remedy:** a small change of the divider in the firmware would clear the window on all bands. Suppressor; hardware E, D, J. Another LO does not help.
+
+<a id="src-fixed"></a>
 
 ### 4. Fixed tones: −106 dBFS and below
 1000 and 2000 Hz (USB frames), 1500 Hz and multiples (firmware audio blocks), 13850 Hz (supply beating with 25 MHz). They do not move with the dial. Weak; ferrite on the USB cable for the first.
 
+<a id="src-synth"></a>
+
 ### 5. The synthesizer's fractional dividers: not a cause of the birdies
-- **Hypothesis** (AB1WX and others): spurs of the Si5351 dividers. **Test:** 17 LOs, each made with 7 to 10 different dividers. No birdie followed the divider. The output divider is always an even integer in the QMX, so it adds no fractional spurs.
+- **Hypothesis** ([AB1WX](https://groups.io/g/QRPLabs/message/161902) and others): spurs of the Si5351 dividers. **Test:** 17 LOs, each made with 7 to 10 different dividers. No birdie followed the divider. The output divider is always an even integer in the QMX, so it adds no fractional spurs.
 - **PA3FWM's sidebands do exist.** Pieter-Tjerk de Boer [found](https://www.pa3fwm.nl/technotes/tn42b-si5351-analysis.html) that the chip moves its edges in steps of 1/256 VCO period. In the QMX this happens in the PLL's feedback divider, also with an integer output divider. They are 77 to 90 dB below the LO. Without strong stations they are irrelevant; next section.
 
 ## Is it worth skipping PLL settings because of PA3FWM's sidebands?

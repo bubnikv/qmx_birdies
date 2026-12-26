@@ -2,6 +2,8 @@
 
 For the author of the QMX firmware. Reference code in C, integers only: [`src/firmware/birdie_avoid.c`](../src/firmware/birdie_avoid.c). Nothing here needs a hardware change.
 
+The idea is not ours alone: Zhenxing Han, N6HAN, [proposed a nearby clean LO with a digital shift](https://groups.io/g/QRPLabs/message/161605), Anders Helmersson [the same in the firmware](https://groups.io/g/QRPLabs/message/162243), and Vojtech Bubnik, OK1IAK, [a complex mixer behind the ADC](https://groups.io/g/QRPLabs/message/165981). Hans Summers has [birdie avoidance on the to-do list](https://groups.io/g/QRPLabs/message/179853). See [CREDITS.md](CREDITS.md).
+
 ## In short
 
 1. The birdies follow a formula, so the firmware can calculate whether one will fall into the audio passband **before** it tunes.

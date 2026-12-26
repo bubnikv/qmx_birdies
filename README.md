@@ -12,6 +12,8 @@ Start with [docs/BIRDIES.md](docs/BIRDIES.md).
 | [HARDWARE.md](docs/HARDWARE.md) | hardware measurements and modifications, ranked; none built yet |
 | [SUPPRESSOR.md](docs/SUPPRESSOR.md) | the suppressor: algorithm and results |
 | [FIRMWARE_PROPOSAL.md](docs/FIRMWARE_PROPOSAL.md) | how the QMX firmware could avoid the birdies itself, with C code in `src/firmware/` |
+| [STRONG_SIGNALS.md](docs/STRONG_SIGNALS.md) | draft: what strong stations add in the receiver |
+| [CREDITS.md](docs/CREDITS.md) | whose ideas this builds on, with links to the discussions |
 | [REPORT.md](docs/REPORT.md) | full measurement record |
 | [REPRODUCE.md](docs/REPRODUCE.md) | check another QMX in five minutes |
 | [CLOCK_FILTER_PROPOSAL.md](docs/CLOCK_FILTER_PROPOSAL.md), [HW_FIXES_PROPOSAL.md](docs/HW_FIXES_PROPOSAL.md) | drawings and part values behind HARDWARE.md |

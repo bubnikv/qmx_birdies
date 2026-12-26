@@ -1,0 +1,42 @@
+# Credits and sources
+
+Much of what this project measures was first noticed, explained or suggested by others, mostly in the [QRP Labs group](https://groups.io/g/QRPLabs). Each message linked here was opened and checked on 26 December 2026. If someone is missing or credited wrongly, please open an issue.
+
+## Ideas and explanations
+
+Oldest first. The date is that of the message.
+
+| Date | Who | Contribution | Where | What we found |
+|---|---|---|---|---|
+| 22 Jul 2025 | Gabriel, LW2DVL | a birdie scanner for the QMX | [message](https://groups.io/g/QRPLabs/message/149838), [program](https://github.com/gvelo/qmx-birdie-scanner) | independent tool, not used here |
+| 20 and 30 Jan 2026 | Reiner; Roelof Bakker, PA0RDT | raised noise near 3524, 7037, 14055, 21087 and 28110 kHz | quoted in replies of [27 January](https://groups.io/g/QRPLabs/message/161776) and [30 January](https://groups.io/g/QRPLabs/message/162058) | confirmed where our radio can receive |
+| 25 Jan 2026 | Zhenxing Han, N6HAN | the formula: a birdie lies at \|Fx - n x LO\|, with its mirror image, and worked examples | [message](https://groups.io/g/QRPLabs/message/161605) | confirmed; it is the basis of our model |
+| 25 Jan 2026 | Zhenxing Han, N6HAN | avoid the birdies: receive on a nearby clean LO and make up the difference in software | [message](https://groups.io/g/QRPLabs/message/161605) | works; our strongest software remedy beside the suppressor |
+| 26 Jan 2026 | Vojtech Bubnik, OK1IAK | aliasing in the ADC as cause of the many birdies | quoted in [message](https://groups.io/g/QRPLabs/message/161673) | not the main path; a weak spot near twice the sampling rate, as suspected, does exist (-65 dB) |
+| 27 Jan 2026 | Ryuji Suzuki, AB1WX | explains the raised noise by the audio clock (MCLK) and its data on an LO harmonic; suggests small series resistors in the clock and data lines | [message](https://groups.io/g/QRPLabs/message/161776) | clock relation confirmed; how the noise arises is open; resistors not tried |
+| 29 Jan 2026 | Ryuji Suzuki, AB1WX | synthesizer spurs from the PLL fraction, and how to choose settings that avoid them | [message](https://groups.io/g/QRPLabs/message/161902) | not seen as a main source of birdies |
+| 1 Feb 2026 | Anders Helmersson | names a birdie as 13th harmonic of the 25 MHz crystal against the 11th of the LO; also tones at multiples of 1000 and 750 Hz from USB and I2S | [message](https://groups.io/g/QRPLabs/message/162233) | confirmed: the 25 MHz family is the strongest |
+| 1 Feb 2026 | Anders Helmersson | shift the VFO by a few kHz to a "nice" fraction and correct the IF | [message](https://groups.io/g/QRPLabs/message/162243) | confirmed; at most 1 kHz is enough at most dials |
+| 7 Feb 2026 | Ryuji Suzuki, AB1WX | compare spurs between different PLL settings with the same LO | [message](https://groups.io/g/QRPLabs/message/162855) | done; this gave the divider and VCO results |
+| 7 Feb 2026 | Hans Summers, G0UPL | designed the QMX; added the `PL` command, without which none of the divider tests would be possible | [message](https://groups.io/g/QRPLabs/message/162815) |  |
+| by 15 Mar 2026 | Pieter-Tjerk de Boer, PA3FWM | the Si5351 moves its edges in steps of 1/256 VCO period, which makes sidebands | [technical note 42a](https://www.pa3fwm.nl/technotes/tn42a-si5351-programming.html), [42b](https://www.pa3fwm.nl/technotes/tn42b-si5351-analysis.html) | confirmed, also in the PLL's feedback divider |
+| 19 Mar 2026 | Vojtech Bubnik, OK1IAK | make up a small LO shift with a complex mixer behind the ADC | [message](https://groups.io/g/QRPLabs/message/165981) | this is how it can be done in the firmware |
+| 30 Mar 2026 | Vojtech Bubnik, OK1IAK | comparison of the Elecraft KX2 and QMX circuits: steeper filter before the ADC, LO phases from a divider by four, probably better input filters | [message](https://groups.io/g/QRPLabs/message/166836) | our calculation agrees on the filter |
+| 2 Jun 2026 | Vojtech Bubnik, OK1IAK | full integer PLL seemed to lower the noise in the centre | [message](https://groups.io/g/QRPLabs/message/170950) | not confirmed: integer and ordinary fractional settings are alike; *almost* integer ones are much worse |
+| 21 Sep 2026 | Hans Summers, G0UPL | a click comes from the synthesizer reset after a divider change, not from the PLL | [message](https://groups.io/g/QRPLabs/message/179791) | consistent with our measurement |
+| 21 Sep 2026 | Hans Summers, G0UPL | avoidance of supply and synthesizer birdies is on the to-do list | [message](https://groups.io/g/QRPLabs/message/179853) | our firmware proposal is meant as help for this |
+| 22 Sep and 20 Nov 2026 | Stan Dye, KC7XE | birdies move many times faster than the dial; 20 to 30 Hz of RIT removes most of them | [September](https://groups.io/g/QRPLabs/message/179906), [November](https://groups.io/g/QRPLabs/message/183176) | explained by the formula |
+
+The technical notes of PA3FWM are listed under the day they were mentioned in the [group](https://groups.io/g/QRPLabs/message/165590); their own date was not checked.
+
+## Birdie reports used for checking
+
+N6HAN, KC7XE, VA2WLM, G0FCU, YO3GFH, G0KLH, KK7ER, K8DDV and Anders Helmersson. Main discussions: [formula for predicting birdies](https://groups.io/g/QRPLabs/topic/117452319), [the case for fixing the birdies](https://groups.io/g/QRPLabs/topic/121174038), [birdie on 7030.02 and 7030.47](https://groups.io/g/QRPLabs/topic/birdie_on_7030_02_and_7030_47/104176197), [persistent loud birdie](https://groups.io/g/QRPLabs/topic/qmx_persistent_loud_birdie/111063932), [constant tone](https://groups.io/g/QRPLabs/topic/constant_tone_on_some/107216082).
+
+## Schematics, manuals and measurements
+
+- QMX Rev 1 searchable schematic, compiled by G4GIR, 17 February 2025
+- QRP Labs: [QMX page](https://qrp-labs.com/qmx.html), [CAT manual](https://qrp-labs.com/images/qmx/manuals/cat_1_04_004.pdf), [operating manual](https://qrp-labs.com/images/qmx/manuals/operation_1_04_004.pdf)
+- Elecraft KX2 schematics: [Elecraft](https://ftp.elecraft.com/KX2/Manuals%20Downloads/E740324%20KX2%20Schematic%20Files%20RevA.pdf), [the copy we read](http://www.radiomanual.info/schemi/Vari/Elecraft_KX-2_sch_2017.pdf)
+- [Sherwood Engineering, QMX test, January 2025](https://ok1if.hamqth.com/QMX/QRP-Labs-QMX-1cSherwood.pdf)
+- [PCM1804 data sheet](https://www.ti.com/lit/ds/symlink/pcm1804.pdf), [Si5351 spurs by LA3PNA](https://la3pna.com/2016/12/31/si5351-spurius-preformance/), [qmx-panadapter by SteffenLav](https://github.com/SteffenLav/qmx-panadapter)

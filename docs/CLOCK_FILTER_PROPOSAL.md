@@ -18,10 +18,19 @@ The strongest birdies are harmonics of the 25 MHz clock, mostly near 375 to 450 
 | Step | Parts | Purpose | Difficulty |
 |---|---|---|---|
 | **A** | C1: 22 uF, 10 V tantalum, ESR about 1 ohm, across C201 or C202 | stop the resonance, lower supply noise | easy, no pin lifted |
-| **B** | FB1: ferrite 600 ohm at 100 MHz, 0603 (e.g. BLM18AG601SN1); R1: 10 ohm; C2: 0.1 uF X7R directly between IC202 pins 5 and 3 | keep the gate's current spikes off the synthesizer supply | one SOT-23 pin lifted |
+| **B** | C2: 0.1 uF X7R directly between IC202 pins 5 and 3, and in series with the supply either **B1**: one 33 ohm resistor, or **B2**: ferrite 600 ohm at 100 MHz, 0603 (e.g. BLM18AG601SN1) + 10 ohm | keep the gate's current spikes off the synthesizer supply | one SOT-23 pin lifted |
 | **C** | R2: 47 ohm, later 100 ohm, in the gate output | slow the clock edges, weaken their UHF harmonics | one SOT-23 pin lifted |
 
-- **R1 is needed.** Without it FB1 and C2 make a new resonance, about 19 dB high in the calculation. With 10 ohm there is none. The voltage lost is only about 30 mV.
+- **Two variants of step B.** B1, drawn in the pictures, is one part and cannot resonate. B2 filters more by calculation, but coupling through ground may limit both to about the same result. Start with B1; try B2 if B1 helps.
+
+| Between supply and IC202 pin 5, with C2 at the pin | Gate noise at the synthesizer at 400 MHz, calculated | Remark |
+|---|---|---|
+| 22 ohm | 23 dB lower | 66 mV lost |
+| **B1:** 33 ohm | 26 dB lower | 100 mV lost |
+| **B2:** ferrite 600 ohm at 100 MHz + 10 ohm | 47 dB lower | two parts, 30 mV lost; the 10 ohm damps the resonance |
+| Ferrite 600 ohm alone | 47 dB lower | resonates with C2, 19 dB high. A ferrite with about 10 ohm DC resistance would not, but ordinary ones have far less |
+| Ferrite, 0.1 uF to ground, 10 ohm | about 60 dB lower | four parts; more than the wiring around it can deliver |
+
 - **C1 needs its ESR.** With a ceramic capacitor, put 1 ohm in series. Observe the tantalum's polarity.
 - **R2 stays within the CPU's limits.** With an assumed 20 pF load, 100 ohm gives edges of about 5.5 ns; the STM32 allows 10 ns.
 
@@ -36,7 +45,7 @@ Pin-level view for steps B and C:
 |---|---|
 | Supply noise at 58 kHz (step A) | +11 dB becomes -25 dB |
 | Supply noise at 116 kHz (step A) | -12 dB becomes -31 dB |
-| Gate current noise at 400 MHz (step B) | 47 dB lower |
+| Gate current noise at 400 MHz (step B) | 26 dB lower with B1, 47 dB with B2 |
 | Clock edge content at 400 MHz (step C) | 7 dB lower with 47 ohm, 12 dB with 100 ohm |
 
 **These are not birdie predictions.** Part parasitics are assumed (0.8 nH per capacitor, 2 nH wiring, 1 ohm coil, 20 pF load). Coupling through ground, inside the chips and through the air is left out and will limit the result. If the shared supply is not the main path, step B will change little.
