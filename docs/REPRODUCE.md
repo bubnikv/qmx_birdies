@@ -1,6 +1,6 @@
 # Repeat the QMX birdie measurements
 
-Two ways: **A** a five-minute check with one script, **B** the full study with Claude Code.
+Two ways: **A** a five-minute check with one script, **B** the full study with Claude Code. Single open jobs, including hardware changes: [HANDOFF.md](HANDOFF.md).
 
 ## Before you start
 - QRP Labs QMX or QMX+ with firmware that answers the CAT command `PL;` (tested: 1_04_007). Other versions may use other dividers; the script reads them from the radio.
@@ -26,7 +26,7 @@ If the port is not found: `--port COM6` (Windows) or `--port /dev/ttyACM0` (Linu
 | 3. supply PWM | supply harmonics, on one side only | 168 MHz / 1444; 51 of 74 seen, 7 of 74 on the wrong side |
 | 4. small retuning | moves of up to 1 kHz lower the birdie power | 28 dB median at the bad spots |
 
-Please report `qmx_birdie_result.json` and the radio's version. It holds no serial number, call sign or computer name. "NOT CONFIRMED" is as useful as "CONFIRMED".
+Please report `qmx_birdie_result.json` and the radio's version as an [issue](https://github.com/bubnikv/qmx_birdies/issues/new/choose). It holds no serial number, call sign or computer name. "NOT CONFIRMED" is as useful as "CONFIRMED".
 
 ## B. Full study with Claude Code
 Copy `src/`, `docs/REPRODUCE.md` and `requirements.txt` to an empty folder, without `data/`, so your results stay independent. Start `claude` there and give it these prompts one at a time. Wait for each to finish.

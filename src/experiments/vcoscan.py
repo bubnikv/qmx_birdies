@@ -18,8 +18,8 @@ if __name__=="__main__":
     v=sys.argv[3:]; J=plan(int(v[1]) if len(v)>1 else 8,int(v[0]) if v else 11,v[2].split(',') if len(v)>2 else None); print(time.ctime(),len(J),"settings, about",round(len(J)*(SEC+.65)/60),"min",flush=True)
     if sys.argv[1]!="rec": sys.exit()
     from qmx import QMX
-    M=[];Z=[];rej=0
-    with QMX() as q:
+    M=[];rej=0; raw=f"data/work/vcoscan_{sys.argv[2]}.raw"   # samples go to disk at once, a scan is larger than the free memory
+    with QMX() as q, open(raw,"wb") as F:
         for i,(b,d,dial,N) in enumerate(J):
             try:
                 r=q.tune(dial)
@@ -27,7 +27,7 @@ if __name__=="__main__":
                 z=q.grab(SEC*48000,.5)
                 if q.pll()!=r: raise RuntimeError("registers changed")
             except RuntimeError as e: rej+=1; print("rejected",dial,N,str(e)[:100],flush=True); continue
-            M.append((b,d,N==0,time.time(),*r)); Z.append(np.stack([z.real,z.imag],1).astype(np.float32))
+            M.append((b,d,N==0,time.time(),*r)); F.write(np.stack([z.real,z.imag],1).astype(np.float32).tobytes())
             if i%50==0: print(i,"flags",q.flags,flush=True)
         fl=q.flags
-    np.savez(f"data/work/vcoscan_{sys.argv[2]}.npz",meta=np.array(M,float),iq=np.array(Z)); print("SCANDONE",len(M),"rejected",rej,"flags",fl,flush=True)
+    I=np.memmap(raw,np.float32,"r",shape=(len(M),SEC*48000,2)); np.savez(f"data/work/vcoscan_{sys.argv[2]}.npz",meta=np.array(M,float),iq=I); I._mmap.close(); os.remove(raw); print("SCANDONE",len(M),"rejected",rej,"flags",fl,flush=True)

@@ -69,9 +69,30 @@ Right after a band change the birdies are already stable: 40 m within 0.1 dB and
 
 **Speed.** The two inner loops work on 16 samples at a time, four floats per instruction, with SSE2 on x86 and NEON on ARM; other CPUs use plain C++ (define `QMX_SUPPRESSOR_NO_SIMD` to force it). The rotations of each line are prepared once per retune, so a block needs only one sine and cosine per line and loop. That is 4 to 5 times faster than the first version, with the same output (difference −185 dBFS). AVX2 would gain only another 20 %. NEON is compiled for 32 and 64 bit ARM but has not been run.
 
+## Using it in a program
+
+What a receiver program needs around the suppressor. This is how the QMX module of [SDRIAK](https://github.com/bubnikv/sdriak/tree/qmx-birdie-suppressor/source_modules/qmx_source) does it:
+
+- **Ask `PL;` after every change** of frequency, mode or RIT, and regularly in between. Until the answer arrives the LO is unknown: pass the audio unchanged.
+- **Send `PL` only when the setting changes.** Rewriting it all the time raises the noise by 8 to 26 dB.
+- **Off while transmitting.**
+- **Threads:** the audio thread does the work; the CAT thread hands over the registers through a mailbox, so the audio never waits.
+
+**Shifting the LO as well** (not built into SDRIAK yet):
+
+- Move only when the present LO is predicted to be bad. In 328 tests, 40 of 52 bad centres improved by more than 3 dB and none got worse by that much; of 276 good ones, 26 got worse.
+- Keep the station at the same displayed frequency, and do not retune while the user drags the dial: each retune interrupts the audio.
+- `PL` is accepted only within about 500 Hz of the dial's own LO. Tune the dial first.
+- **Trap:** after `PL` with another output divider N, normal tuning in the same band keeps that N, and the radio sits on a wrong LO while `PL;` reports the expected one. Send `PL` with the original N first, or change band.
+- Check the transmit frequency into a dummy load before offering this for transceive use. We never transmitted.
+- Supply lines stay at fixed radio frequencies, so a fixed marker on the waterfall suits them.
+
+**Earlier version.** A first canceller used a table of amplitudes measured on one radio. It reached 18 to 34 dB from the table alone and 48 to 60 dB with self-correction. The table depended on the antenna and the individual radio, so it was replaced by the present one.
+
 ## What it cannot do
 
 - **Noise bands**, where the LO meets a clock jitter pedestal: shift the LO instead.
 - **Dense combs near the LO** (lines a few Hz apart): shift the LO.
 - **Unlisted lines.** Weak lines of other origin remain, mostly below −110 dBFS.
+- **Strong stations on top of a birdie** can mislead the tuning, according to a simulation. Remedy planned: [SUPPRESSOR_PLAN.md](SUPPRESSOR_PLAN.md).
 - **Real antenna: not measured yet.** All results are with a dummy load.

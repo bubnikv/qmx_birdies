@@ -1,5 +1,7 @@
 # Cleaner clock supply for the QMX: proposal
 
+Building instructions for modifications A, B and C of [HARDWARE.md](HARDWARE.md). How to measure and report: [job 2](HANDOFF.md#job2).
+
 **Status: untested idea.** Nothing has been built. It is based on birdie measurements of one QMX, a third-party schematic (G4GIR, QMX Rev 1, version 1b) and a calculation. Your board revision may differ: check every connection with a meter first.
 
 ## Why
@@ -78,7 +80,7 @@ I would not start with series resistors in CLK0 and CLK1: slower LO edges make t
 ## Expected limits
 - **Supply lines** at fixed radio frequencies (e.g. 7.097 MHz) enter at the mixer input. These changes should not remove them.
 - **I2S clock birdies** have their own path.
-- Even 10 dB lower birdies leave the strongest near -72 dBFS, so shifting the centre and the software canceller stay useful. The canceller table must be measured again after any change.
+- Even 10 dB lower birdies leave the strongest near -72 dBFS, so shifting the centre and the software canceller stay useful. The suppressor adapts to the change by itself.
 
 ## Safety
 - Remove power **and USB** before soldering. Use ESD protection. Lifting pins can break them, and changes may affect the warranty.

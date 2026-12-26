@@ -1,6 +1,35 @@
-# QMX receiver birdies: measurements and model (preliminary report, 25 December 2026)
+# QMX receiver birdies: the full record
 
-One QMX (60 to 15m), firmware 1_04_007, 50 ohm dummy load, IQ mode. Receive only. **Preliminary:** tests with an antenna, other supply voltages, dimmed backlight and other USB ports are still to come. To repeat the main results on another radio see `REPRODUCE.md`.
+Measurements of 25 and 26 December 2026. This is the reference for every number. If you are new here, start with [BIRDIES.md](BIRDIES.md).
+
+One QMX (60 to 15m), firmware 1_04_007, 50 ohm dummy load, IQ mode. Receive only. No antenna, no signal generator, no modification of the radio. To repeat the main results on another radio see `REPRODUCE.md`.
+
+**Contents**
+
+- [Summary](#summary)
+- [Clocks (25 MHz TCXO)](#clocks-25-mhz-tcxo)
+- [Birdie families](#birdie-families)
+- [All oscillators, PLLs and dividers](#all-oscillators-plls-and-dividers)
+- [Can the synthesizer's own VCO make birdies?](#can-the-synthesizers-own-vco-make-birdies)
+- [Retuning grid: avoid birdies with moves of at most 1 kHz](#retuning-grid-avoid-birdies-with-moves-of-at-most-1-khz)
+- [Worst dial positions (MHz, 25 MHz family, maximum level)](#worst-dial-positions-mhz-25-mhz-family-maximum-level)
+- [Where they enter](#where-they-enter)
+- [Folding (aliasing) in the ADC](#folding-aliasing-in-the-adc)
+- [Bus activity](#bus-activity)
+- [Higher bands](#higher-bands)
+- [Amplitude and phase model](#amplitude-and-phase-model)
+- [Blind exam of the prediction](#blind-exam-of-the-prediction)
+- [The antenna side changes the birdies: short against 50 ohm](#the-antenna-side-changes-the-birdies-short-against-50-ohm)
+- [Avoiding birdies: clean LO](#avoiding-birdies-clean-lo)
+- [Data quality](#data-quality)
+- [What others found](#what-others-found)
+- [Tests of others' hypotheses (25 December 2026, dummy load)](#tests-of-others-hypotheses-25-december-2026-dummy-load)
+- [Measurements of 26 December 2026](#measurements-of-26-december-2026)
+- [Hypotheses and verdicts](#hypotheses-and-verdicts)
+- [Limits](#limits)
+- [Corrections to earlier statements](#corrections-to-earlier-statements)
+- [Files](#files)
+- [Sources](#sources)
 
 ## Summary
 - Nearly all visible birdies follow `f = +-(p*LO - F)`, where F is built from a few internal clocks. The tuning speed is exactly the integer p.
@@ -158,7 +187,7 @@ With random phases instead of the table's, subtraction gains only 1.4 dB, so the
 
 Median residual in dB. The two passes used dials 500 Hz apart, so their difference is **not** evidence of drift. At identical PLL registers the combs change by only -39 to -48 dB after 4 min and -42 to -52 dB after 8 min, i.e. no growth with time (`drift.py`). Curve dwells left out of the fit show similar errors within one session (17m: -21 dB), so table interpolation is the likely main error. Over 2.6 hours three reference lines, revisited 17 times at identical registers, kept their level within 0.16 dB in total, with no trend.
 
-**Correction, change over 4.5 hours** (14:15-14:30 against 18:55, same registers, same dummy load, removed and refitted in between): birdie phases relative to each other moved by a median of 1.3 to 1.6 deg on 60 to 20m, but 4.5 deg on 15m and 11 deg on 17m (one line in ten: 20 and 38 deg). An old table then cancels only to about -27 dB on 60 to 20m, -20 on 15m and -16 on 17m. So there is a slow change on the high bands. Cause unknown; at 400 MHz 10 deg is only 70 ps of delay.
+**Correction, change over 4.5 hours** (14:15-14:30 against 18:55, same registers, same dummy load, removed and refitted in between): birdie phases relative to each other moved by a median of 1.3 to 1.6 deg on 60 to 20m, but 4.5 deg on 15m and 11 deg on 17m (one line in ten: 20 and 38 deg). An old table then cancels only to about -27 dB on 60 to 20m, -20 on 15m and -16 on 17m. So there is a slow change on the high bands; at 400 MHz 10 deg is only 70 ps of delay. Warm-up is the likely cause: the cold start of 26 December shows the same pattern, strongest on 17m.
 
 ## Blind exam of the prediction
 `exam.py`: 68 random dials on six bands; 276 predicted lines with levels saved (SHA-256 begins 4f8e6cf3514370a1) before the radio was tuned. Dummy load, same radio as the tables. Exact LO from the PLL registers.
@@ -244,22 +273,119 @@ All five differences are 0.04 to 0.15 ppm, i.e. LO rounding.
 ## Tests of others' hypotheses (25 December 2026, dummy load)
 `hyp.py` (recording), `hypan.py`, `interp256.py`, `noisefit.py`, `noiseshape.py`, `sides.py` (analysis). No dropouts, PLL registers read back.
 
-- **Synthesizer as birdie source (AB1WX and others): not supported.** 17 LOs, each with 7 to 10 output dividers N at the same LO. A fractional-divider spur should peak where the LO harmonic p equals N. Median excess there 0.5 dB; the larger values (up to 5 dB) are shared by other N. Levels follow whether N is 4k or 4k+2 instead. N6HAN's line (p = 124) is 7 dB *weaker* at the firmware's N = 126 than at most others.
+- **Fractional dividers of the synthesizer as birdie source (AB1WX and others): not supported.** This clears the dividers only: 25 MHz may still enter in the output stage of the chip. 17 LOs, each with 7 to 10 output dividers N at the same LO. A fractional-divider spur should peak where the LO harmonic p equals N. Median excess there 0.5 dB; the larger values (up to 5 dB) are shared by other N. Levels follow whether N is 4k or 4k+2 instead. N6HAN's line (p = 124) is 7 dB *weaker* at the firmware's N = 126 than at most others.
 - **AB1WX's table for LO 21.060000 MHz:** seven settings with the identical LO. None of the predicted combs (0.95 to 6.7 kHz) shows; teeth are level with positions beside them (about -134 dBFS), apart from weak lines at +-20 kHz (-117 at strongest). The strongest birdie is -100 dBFS in all seven.
 - **Weak lines that may be synthesizer spurs:** at fractions 1/4 to 1/16, about -110 to -135 dBFS. Very high 25 MHz harmonics are not excluded.
 - **PA3FWM's phase interpolator (1/256 VCO period): confirmed, also in the PLL feedback divider.** A strong birdie at LO harmonic p served as test signal. Predicted sidebands, without any fitted parameter, against measurement in dBFS: -131/-131,-132; -120/-122,-119; -130/-129,-129; -125/-126 (other side not seen); -118/-123,-117; -127/-126; not seen where predicted -127 (measured -136); one below the noise. On the LO that is -80 to -88 dBc: irrelevant without signals, but it puts sidebands around strong stations.
 - **Clean fractions remove these sidebands** (`cleantest2.py`, 20 and 15m): predicted -114 to -117 dBFS, measured -113 to -118 with a leftover fraction, not visible (noise about -144) with b/c = k/256 at the same LO within 1.1 Hz. Birdies and noise floor unchanged at 16 settings (`cleangrid.py`). With the LO leakage as the only carrier the test is too weak: predicted level below the noise.
 - **`PL` range:** fw 1_04_007 ignores `PL` beyond about 500 Hz from the dial's LO (`plprobe2.py`).
 - **Noise bands:** noise rises where p x LO = k x MCLK. This explains 94 % of the noise-floor variation over six bands (clocks 0.3 to 1 % off: at most 28 %; 25, 24, 21, 28 MHz: 0.1 %). Strongest USB dials: 21.315 (k/p = 13/15, +8 to +11 dB), 14.242 (11/19, +6), 21.080 (6/7, +6), 14.058 (4/7, +4), 7.241 MHz (5/17, +4).
-- **Cause of the noise bands:** half width grows from 32 kHz (k = 4) to about 90 to 110 kHz (k = 11 to 18), the same for k = 13 on two bands. That speaks against data noise of fixed width and for clock jitter, but noise relative to the carrier does not grow steadily with k, so jitter is not proven. Volume zero changes nothing (0.00 +- 0.09 dB).
+- **Cause of the noise bands:** half width grows from 32 kHz (k = 4) to about 90 to 110 kHz (k = 11 to 18), the same for k = 13 on two bands. That speaks against data noise of fixed width. Clock jitter does not fit either: the noise relative to the carrier does not grow steadily with k, and later tests (26 December) speak against it. Volume zero changes nothing (0.00 +- 0.09 dB).
 - **Both sides equally strong (OK1IAK):** 25 MHz lines differ by 3.3 dB median, MCLK lines by 10, supply lines by 32.
 - **Odd against even LO harmonics:** 25 MHz lines at p = 21 to 60 are about 10 dB *stronger* for even p in these sweeps (62 lines); no difference below p = 20.
 - **Unexplained reports:** at 7059.54 a -93 dBFS line of p = 149 (beyond the earlier search limit) passes; it moves 149 Hz per Hz of LO, so a few Hz of LO rounding decide whether it is audible. 18115.0 (650 Hz offset): p = 772, -115 dBFS, too weak to be sure it is the reported one. 7061.0: not found on this radio.
 - **Clicks (G0UPL: only a divider change needs a reset):** a `PL` command with the same N gives a click of about 0.3 ms, -36 to -49 dBFS; with another N, 4 to 9 dB stronger and longer. Tested with `PL`, not with the firmware's own tuning.
 - **Power cycle and warm-up:** phases return within 2.4 deg (20m, 15m) and 14 deg (17m); 17m stays about 10 deg off. Warm-up changes 1, 3 and 6 deg in 50 minutes. Off time unknown.
 
+## Measurements of 26 December 2026
+Dummy load, registers read back before and after each recording. The tables in `data/` were made from the recordings by `src/experiments/export.py`; the figures by `src/figures.py`.
+
+### Which divider and VCO frequency?
+`vcoscan.py`, `data/vco_scan.csv`: 1,072 settings on six bands, no recording rejected. Same dial with the firmware's divider and with others; total power of all lines more than 2.5 kHz from the LO.
+
+![VCO scan](fig/vco_scan.png)
+
+| Band | Firmware: N, VCO | Best others | Change of total power (median) |
+|---|---|---|---|
+| 60, 40, 30, 20 m | 126, 126, 84, 64 | none | -0.5 to +0.6 dB; on 20 m up to +2.7 dB worse below 600 MHz |
+| 17 m | 32, 579 MHz | 46 / 48 / 50 | -1.5 / -0.9 / -1.8 dB |
+| 15 m | 28 and 26, 557 to 600 MHz | 38 / 40 / 42 | -1.4 / -0.7 / -1.2 dB |
+
+- Lines from harmonics above 2.2 GHz drop by 20 dB or more on 17 and 15 m when the VCO runs above about 700 MHz. The strongest line and the noise floor (-136 dBFS/Hz) do not change. @@SCANC@@
+- **Same LO, many dividers** (`scopes.py`, `data/divider_test.csv`, figure in [BIRDIES.md](BIRDIES.md#5-what-is-it-not)): total power at LO 7.1429, 14.2858 and 21.4286 MHz varies by 1 to 2 dB. Exceptions at a VCO of 557 MHz with N = 78 (40 m, +14 dB) and N = 26 (15 m, +7 dB). The firmware uses N = 26 at the top of 15 m.
+
+### The disturbance in slow motion
+`scopes.py`, 340 recordings, none rejected, `data/slow_motion.csv`. If p·LO is D = 250 Hz away from a multiple of 25 MHz, each LO edge comes a little later in the 25 MHz cycle. I and Q then repeat with D and draw the disturbance against time, as in a sampling oscilloscope.
+
+![Slow motion](fig/slow_motion.png)
+
+- It rings with about 2.4 ns on 40 m. Its spectrum reaches from 75 to 750 MHz with a mild peak at 375 to 450 MHz.
+- With another divider the waveform depends only on whether N is divisible by 4. Otherwise one part of it is shifted by half a VCO period; this description leaves a remainder of -32 to -42 dB.
+- **This does not show where 25 MHz enters.** The output stage of the synthesizer, the LO lines and the mixer remain possible.
+
+### Mirror image
+`quadtest.py long`, `data/image_test.csv`: 144 settings, supply lines as test signals, 12 s each.
+
+![Mirror image](fig/image_test.png)
+
+| Line | N divisible by 4 | other even N | Difference at the same offset |
+|---|---|---|---|
+| 5.2355 MHz | -38.5 dB | -39.7 | no clear difference |
+| 7.2133 MHz | -37.3 | -36.1 | no clear difference |
+| 10.1219 MHz | -38.7 | -25.6 | 7 to 20 dB worse at all 8 offsets |
+
+A shift by half a VCO period would give -31 to -34 dB on 30 m, so it does not explain -25.6 alone. The test signals come from inside the radio; the rejection for antenna signals may differ. Other owners measured [36 to 51 dB](https://groups.io/g/QRPLabs/message/174887) (QMX 60 to 15 m) and [32 to 82 dB](https://groups.io/g/QRPLabs/message/161468) (QMX+).
+
+### Noise in the centre
+`centre.py`, `data/centre_noise.csv`: 130 settings, 10 s each. Noise power within 3 kHz of the LO, single lines excluded, median in dBFS:
+
+| | 60 m | 40 m | 30 m | 20 m | 17 m | 15 m |
+|---|---|---|---|---|---|---|
+| PLL and divider whole numbers | -91.0 | -91.1 | -91.5 | -87.9 | -83.6 | -84.8 |
+| same LO, PLL fractional | -93.4 | -91.0 | -92.7 | -87.2 | -82.0 | -84.5 |
+| 1.7 Hz beside a whole-number setting | -92.9 | -91.3 | -91.2 | -85.8 | -80.6 | -82.1 |
+
+Half of the power lies within about 165 to 230 Hz. Whole numbers bring no consistent gain. 1.7 Hz beside them the birdies pile up at the LO: *with* the lines the power there is 18 to 24 dB higher.
+
+### Cold start and stability
+`coldstart.py`, `data/warmup_and_stability.csv`: the radio had been off for 8 hours at 21 °C. Recorded from 1.7 to 14 minutes after power-on and again from 2.5 to @@DRIFTEND@@ hours.
+
+![Warm-up](fig/warmup.png)
+
+- **Levels** are 0.3 to 0.5 dB off after two minutes and within 0.2 to 0.35 dB after 14 minutes.
+- **Phases** (relative within a comb) are 3 to 6 degrees off on 40, 20 and 15 m, but 35 degrees on 17 m, and still 17 degrees after 14 minutes.
+- **When warm,** nothing moves: levels within 0.05 dB, phases within about 1 degree over @@DRIFTLEN@@.
+- For the suppressor this is harmless, since it follows within seconds. A stored table would not survive a warm-up.
+
+### Folding: do overlapping lines matter?
+Lines folded from beyond 24 kHz were calculated from the measured fall-off. The strongest is at or below -125 dBFS, and where one falls onto a real line it changes that by less than 1 dB in most cases. Folding does not explain level variations.
+
+### Noise bands: two more tests
+The rise near multiples of MCLK does not behave like phase noise of a jittering clock: disturbances at both sides are not related as they would have to be. It does not follow the audio data either. The origin stays open. A clue from Roelof Bakker, PA0RDT, who [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
+
+### Strength rule of Anders Helmersson, SM5KAE
+[The rule](https://groups.io/g/QRPLabs/message/161760): for LO = 25 MHz·q/p the strength falls as 1/p and 1/q, odd denominators 6 dB stronger. Fit to our 250 irreducible fractions: for p above 60 the level follows p^-0.86·q^-0.96 with a scatter of 5 dB, close to the rule. For p up to 60 the maximum near 400 MHz hides it. Even p are 3 to 7 dB *stronger* here, the opposite of that result.
+
+### How often is a birdie audible?
+`audible.py`: 1,200 random dials per band, firmware LO, passband 300 to 2700 Hz, highest level ever seen for each line. Share of dials with a line above the given level:
+
+| | 60 m | 40 m | 30 m | 20 m | 17 m | 15 m |
+|---|---|---|---|---|---|---|
+| -100 dBFS | 8.0 % | 7.5 | 5.1 | 3.7 | 7.2 | 4.8 |
+| -90 | 3.4 | 3.4 | 1.6 | 1.9 | 1.1 | 1.7 |
+| -80 | 1.2 | 1.4 | 1.4 | 1.4 | 0.8 | 0.9 |
+
+@@STATES@@
+
+## Hypotheses and verdicts
+
+| Hypothesis | From | Test | Verdict |
+|---|---|---|---|
+| Birdies follow f = ±(p·LO - F) | Anders Helmersson, SM5KAE; Zhenxing Han, N6HAN | blind exam, 68 dials | **confirmed** |
+| Fractional dividers of the synthesizer make the birdies | Ryuji Suzuki, AB1WX, and others | same LO with many dividers | **not supported** |
+| Interpolator steps of 1/256 VCO period make sidebands | Pieter-Tjerk de Boer, PA3FWM | birdie as test carrier | **confirmed**, also in the PLL; only matters with strong stations |
+| ADC folding multiplies the birdies | Vojtech Bubnik, OK1IAK | shape across the window, 1,619 recordings | **not the main path**; weak spot near 96 kHz is real |
+| Supply lines come from the converters | many | exact frequency, one side only | **confirmed** |
+| Supply lines enter at the antenna socket | | short and open | **refuted** |
+| Raised noise belongs to the audio clock | Reiner, DL8LRZ; Roelof Bakker, PA0RDT; AB1WX | noise floor on six bands | **confirmed**; how it arises is open |
+| Whole-number PLL lowers the centre noise | OK1IAK | 130 settings | **not confirmed** |
+| VCO just above 600 MHz is a good choice | question by Hans Summers, G0UPL | 1,072 settings | slightly worse than 700 to 900 MHz |
+| Level grows like a timing error of the LO | this project | slope 19 dB per decade | **fits**, not proven |
+| 25 MHz enters through the shared supply of gate and synthesizer | this project, from the schematic | needs modification B | **open** |
+| USB traffic makes birdies | | 20 queries per second | **no effect**; rewriting the PLL registers raises the noise |
+
 ## Limits
-One radio, one firmware, dummy load. Three reference levels were stable over hours, but phases change slowly on 17m and 15m. A power cycle was tested; a long cold start was not. Birdie amplitude and phase depend on the antenna impedance; no real antenna was measured. Backlight untested. The synthesizer's second PLL cannot be read by CAT: a fixed frequency would have shown in the blind search, a drifting one at p above 21 would not. USB 12/48 MHz not separable from the 168 MHz CPU clock. The schematic is a third-party redraw of Rev 1.
+One radio, one firmware, dummy load. Mirror image and divider effects on 20, 17 and 15m were not measurable without a signal generator. Birdie amplitude and phase depend on the antenna impedance; no real antenna was measured. The synthesizer's second PLL cannot be read by CAT: a fixed frequency would have shown in the blind search, a drifting one at p above 21 would not. USB 12/48 MHz not separable from the 168 MHz CPU clock. The schematic is a third-party redraw of Rev 1.
 
 ## Corrections to earlier statements
 - Family A was described as folding at the ADC modulator. Its shape says otherwise; see *Folding*.
@@ -267,11 +393,15 @@ One radio, one firmware, dummy load. Three reference levels were stable over hou
 - The output divider does affect birdies: on 15m the weaker side changed by up to 14 dB between N=28 and N=26.
 - The preamp is a shelf, not a 72 kHz low-pass.
 - An earlier claim that the table drifts within 30 minutes (warm-up) was not supported; see the model section.
+- We first credited N6HAN for the formula. Anders Helmersson, SM5KAE, published it five months earlier.
+- "The synthesizer is not a cause" was too strong. Its dividers are not; the chip's output stage remains a possible entry point for 25 MHz.
+- We reported that birdies settle within 4 to 6 minutes after power-on. That holds for the levels to about 0.4 dB; on 17m the phases need much longer.
+- The predicted order "odd denominators stronger" was not found; see the strength rule.
 
 ## Files
 Scripts are in `src/`; those of single experiments in `src/experiments/`.
 
-`qmx.py` radio access; `model.py`, `residual.py` frequencies; `phasors.py` amplitude and phase; `adapt.py` table-based canceller (replaced by `src/cpp`, see `SUPPRESSOR.md`); `birdies.py` predictor and planner; `gridopt.py` retuning grid; `blind.py`, `identify3.py`, `drifttracks.py`, `vcotest.py` clock census; `qmx_birdie_check.py` stand-alone check for other radios; `curves.py`, `longsweep.py`, `alias_rec.py` recorders. SDR++ proposal: `SDRPP_DESIGN.md`.
+`qmx.py` radio access; `model.py`, `residual.py` frequencies; `phasors.py` amplitude and phase; `adapt.py` table-based canceller (replaced by `src/cpp`, see `SUPPRESSOR.md`); `birdies.py` predictor and planner; `gridopt.py` retuning grid; `blind.py`, `identify3.py`, `drifttracks.py`, `vcotest.py` clock census; `qmx_birdie_check.py` stand-alone check for other radios; `curves.py`, `longsweep.py`, `alias_rec.py` recorders. `figures.py` and `experiments/export.py` make the figures and tables of 26 December; `audible.py` counts audible birdies; `strongfig.py` calculates the input filters.
 
 ## Sources
 Ideas, group messages and who they came from: [CREDITS.md](CREDITS.md).

@@ -45,6 +45,21 @@ Every synthesizer setting sent to the radio during the measurements and what it 
 
 Amplitude and phase of the 25 MHz birdies, as polynomials over the audio frequency divided by 20 kHz. Research data: they depend on the radio and the antenna. The suppressor does not need them.
 
+## Tables of 26 December 2026
+Made by `src/experiments/export.py` from recordings; figures by `src/figures.py`. LO in Hz, levels in dBFS, N = output divider of the synthesizer.
+
+| File | One row is | Used for |
+|---|---|---|
+| `vco_scan.csv` | one dial with one divider: total power, strongest line, number of lines, power by harmonic range, noise | [which divider?](../docs/FIRMWARE_PROPOSAL.md#output-divider) |
+| `divider_test.csv` | the same LO made with another divider | [not the dividers](../docs/BIRDIES.md#5-what-is-it-not) |
+| `image_test.csv` | one supply line and its mirror image | [mirror image](../docs/STRONG_SIGNALS.md#the-mirror-image-measured) |
+| `centre_noise.csv` | noise density at 3 Hz to 1 kHz from the LO, power within 3 kHz. `setting`: `int` whole-number PLL, `frac` same LO with a fractional PLL, `off` 300 Hz beside, `near` 1.7 Hz beside, `typ` ordinary dials | [noise in the centre](../docs/BIRDIES.md#7-the-noise-in-the-centre) |
+| `slow_motion.csv` | I and Q against the time between LO edge and 25 MHz edge | [the disturbance itself](../docs/BIRDIES.md#4-where-are-the-bad-spots-and-why-are-the-high-bands-worse) |
+| `warmup_and_stability.csv` | one comb in one recording, compared with the last one | [warm-up](../docs/REPORT.md#cold-start-and-stability) |
+
+## `samples/`: recordings to try without a radio
+24 bit WAV, left = I, right = Q, true rate 48007.484 Hz (the header says 48000), dummy load. `index.csv` holds the dial and the synthesizer registers. Explain one with `python src/explain.py data/samples/<file>`.
+
 ## `work/`: not in the repository
 
 Raw IQ recordings (2.7 GB), intermediate arrays and printed output, written by the scripts. Scripts that evaluate recordings need new ones.

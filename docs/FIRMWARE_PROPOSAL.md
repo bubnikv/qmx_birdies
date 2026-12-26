@@ -6,9 +6,12 @@ The idea is not ours alone: Anders Helmersson, SM5KAE, [published the method wit
 
 ## In short
 
+*Four steps, in order of benefit: 1 and 2 shift the LO, 3 moves the supply frequency, 4 changes the output divider on 17 and 15 m.*
+
 1. The birdies follow a formula, so the firmware can calculate whether one will fall into the audio passband **before** it tunes.
 2. If so, move the LO by a small amount (50 Hz steps, 1 kHz was always enough) and move the digital mixer back by the same amount. The dial, the audio pitch and CAT stay the same.
 3. If a harmonic of the switching supply falls into the passband, change the PWM timer period by one or two counts of 1444.
+4. On 17 and 15 m use the output dividers 48 and 40. A small gain, see [step 4](#output-divider).
 
 The normal receiver needs only about 3 kHz free of birdies, not the 48 kHz of IQ mode. That makes the problem easy.
 
@@ -64,7 +67,41 @@ Try shifts 0, +50, −50, +100, −100 … Hz and take the first LO without a bi
 
 After the LO is fixed, search the timer period nearest to 1444 counts whose harmonics miss the passband for p = 1, 3, 5, 7 and 9. One count moves the supply by 80 Hz and a harmonic at 7 MHz by about 5 kHz, so a small change is enough: in 24,000 calculated cases 76 % needed none, 24 % one or two counts and 0.1 % 3 to 13. One case (near 14.007 MHz) would need 22. The duty cycle must be scaled with the period; at 1 count the error is 0.07 %.
 
+How often is the 48 kHz window of IQ mode free of supply harmonics? Calculated by `src/pwmshift.py`:
+
+| Kept out of the window | Free today | Free with a chosen period | Change needed |
+|---|---|---|---|
+| direct harmonics (p = 1) | 8 to 67 % of centres, by band | 100 % on all bands | at most 7 counts (0.5 %) |
+| p = 1, 3, 5 and 7 | 0 to 13 % | 100 %; 98 % on 15 m | at most 14 counts (1 %); 15 m more |
+
 This is the feature described for the QMX already, extended to the higher LO harmonics. If the shift of step 2 is used as well, calculate from the *LO*, not only from the dial.
+
+<a id="output-divider"></a>
+## Step 4: which output divider?
+
+Hans Summers [asked](https://groups.io/g/QRPLabs/message/161858) whether it is good to run the synthesizer's internal oscillator (VCO) just above 600 MHz, and published the rule of the firmware: fixed output dividers N on the lower bands, above 20 m the next even N that keeps the VCO below 600 MHz. We measured it: 1,072 settings, dummy load, total power of all birdies in the 48 kHz window.
+
+![Which VCO frequency is best](fig/vco_scan.png)
+
+**Answer: just below 600 MHz is the least favourable place, but the difference is small.**
+
+| Band | N today | VCO today | Suggested N | VCO then | Birdie power | Lines per window |
+|---|---|---|---|---|---|---|
+| 60, 40 m | 126 | 662 to 920 MHz | keep | | | |
+| 30 m | 84 | 850 MHz | keep: divisible by 4, see below | | | |
+| 20 m | 64 | 896 to 918 MHz | keep | | | |
+| 17 m | 32 | 579 MHz | **48** | 869 MHz | -0.9 dB | 30 → 23 |
+| 15 m | 28, at the top 26 | 557 to 600 MHz | **40** | 840 to 858 MHz | -0.7 dB | 27 → 23 |
+
+- **What improves** are the many weak lines from very high harmonics (above 2.2 GHz): 20 dB or more lower. The strongest birdie and the noise floor stay the same.
+- **Avoid N = 26 on 15 m.** The VCO then runs at 557 MHz, below the 600 MHz of the data sheet. Near dial 21.44 MHz the birdies were 7 dB stronger than with N = 28.
+- **Why N divisible by 4?** N = 46 or 38 has slightly less birdie power (another 0.6 dB). But on 30 m the mirror image was 13 dB stronger with N not divisible by 4 (-26 against -39 dB, 48 settings, at all eight offsets tested). On 60 and 40 m there was no clear difference; 20 to 15 m could not be tested without a signal generator. So divisible by 4 is the safe choice.
+
+![Mirror image](fig/image_test.png)
+
+- **Whole-number PLL settings** do not lower the noise in the centre ([measurement](BIRDIES.md#7-the-noise-in-the-centre)). Only settings a few Hz *beside* a whole-number one are bad.
+
+This step brings less than steps 1 to 3. Do it last.
 
 ## Cost on the STM32F446 (168 MHz, Cortex-M4F)
 
@@ -91,12 +128,23 @@ The PC expects the LO at dial − 12 kHz, so the firmware should not shift it un
 
 - **Calculate the synthesizer fraction in integers.** The LO is off by up to a few Hz today, which looks like single-precision rounding. Multiplied by p = 150 that moves weak birdies by several hundred Hz. The reference code allows only ±0.5 Hz, so it needs the *real* LO.
 - **Synthesizer sidebands** ([PA3FWM](https://www.pa3fwm.nl/technotes/tn42b-si5351-analysis.html)): if 256·b/c lies within 0.02 of a whole number but is not one, round b/c to that k/256. This moves the LO by at most 70 Hz on 15 m; correct it in the digital mixer.
-- **Noise bands**, where p·LO meets a harmonic of the I2S clock (strongest near 21.315 MHz, +8 to +11 dB): too wide for a small shift. PLLI2S M/N/R = 25/172/7 instead of 17/117/7 gives 47991 Hz instead of 48007 Hz and moves the 13th harmonic by 109 kHz. Whether that is enough, and whether USB audio tolerates it, is untested.
+- **Noise bands**, where p·LO meets a harmonic of the I2S clock (strongest near 21.315 MHz, +8 to +11 dB): too wide for a small shift of the LO. Another setting of the audio PLL moves them. Calculated, untested; it is also open whether USB audio tolerates the changed rate:
+
+| PLLI2S M / N / R | Sample rate against today | Noise band at 21.315 MHz moves by |
+|---|---|---|
+| 17 / 117 / 7 (today) | | |
+| 25 / 172 / 7 | -342 ppm | -7.3 kHz |
+| 16 / 110 / 7 | -1068 ppm | about -23 kHz |
+| 19 / 112 / 6 | -749 ppm | about -16 kHz |
+| 25 / 123 / 5 | +821 ppm | about +18 kHz |
+
+The band is about 100 kHz / p wide on each side, so on 15 m (p = 15) a move of 7 kHz is about one half width.
 
 ## What was assumed
 
 - The internal structure of the firmware is not known to me. That the digital mixer can take an offset, and that the two 116 kHz converters share one timer, are assumptions.
 - One radio, one firmware version, dummy load. Bands 60 to 15 m were measured. The formula also fits one published 10 m recording; other bands are untested.
+- The levels and dividers were measured with IQ mode on.
 - The shift was tested by tuning the unmodified radio, not with changed firmware. The supply change could not be tested, because CAT offers no access to it.
 
 ## Trying the code

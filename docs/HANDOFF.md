@@ -1,0 +1,183 @@
+# Hand-off: open jobs, for anyone with a QMX
+
+This round of measurements ended on 26 December 2026. It used one radio, a dummy load and no soldering iron. The jobs below need other radios, a workshop, an antenna or instruments. Each stands alone: pick one, no need to read everything.
+
+| Job | You need | Time | It answers |
+|---|---|---|---|
+| [1. Check your QMX](#job1) | dummy load, PC | 5 min | does the formula hold for all radios? |
+| [2. Clean up the 25 MHz gate](#job2) | soldering iron, 2 parts | an evening | **how do the strongest birdies get in?** |
+| [3. Find the way in of the supply lines](#job3) | open radio, 1 capacitor, copper foil | 1 h | which filter is worth building? |
+| [4. Filter the supply lines](#job4) | soldering iron | an evening | do they go away? |
+| [5. Listen with an antenna](#job5) | antenna | 1 h | which birdies matter on the air? |
+| [6. Signal generator](#job6) | clean generator, attenuator | 1 h | how strong are image, copies and folding? |
+| [7. Audio clock noise](#job7) | spectrum analyser | 2 h | where do the noise bands come from? |
+| [8. Small things](#job8) | ferrite, other USB port | 10 min | source of the weak fixed tones |
+| [9. Firmware](#job9) | the firmware source | | avoid birdies in the radio itself |
+| [10. Suppressor](#job10) | C++ | | make it ready for strong stations |
+
+**Most useful:** job 1 from many people, and job 2 from one careful person.
+
+## Rules for all jobs
+- **Receive only.** The scripts never transmit. Do not transmit with a short, a test capacitor or a generator connected.
+- **Dummy load on the antenna socket**, unless the job says otherwise. Otherwise stations are mistaken for birdies.
+- **Warm up 15 minutes.** After eight hours off, levels are within 0.5 dB at once, but phases still move for longer.
+- Close all other programs that use the radio.
+- **At your own risk:** we have built none of the modifications.
+- **One change at a time,** and always measure before *and* after.
+
+### Install
+Windows, Python 3.10 or newer. Linux should work but was not tried.
+
+    git clone https://github.com/bubnikv/qmx_birdies
+    cd qmx_birdies
+    pip install -r requirements.txt
+
+### Report
+Open an [issue on GitHub](https://github.com/bubnikv/qmx_birdies/issues/new/choose) and choose "Measurement". Attach the result files. They hold no serial number, call sign or computer name. **A result that contradicts us is as valuable as one that agrees.**
+
+---
+
+<a id="job1"></a>
+## 1. Check your QMX
+**Aim.** All conclusions rest on one radio. Do the same birdies appear in yours?
+
+**Steps**
+
+    python src/qmx_birdie_check.py --simulate        # must say CONFIRMED
+    python src/qmx_birdie_check.py --simulate-null   # must say NOT CONFIRMED
+    python src/qmx_birdie_check.py --out mine.json   # the radio, about 5 minutes
+
+Port not found: add `--port COM6` or `--port /dev/ttyACM0`. For other bands: `--bands 80m,60m,40m,30m,20m`.
+
+**Expected**
+
+| Line | Our radio |
+|---|---|
+| 25 MHz law | 120 of 120 predicted birdies seen, 3 of 360 at control positions |
+| sample rate | 48007.48 Hz |
+| supply | 168 MHz / 1444 |
+| small retuning | 28 dB better at the bad spots (median) |
+
+| Outcome | Meaning |
+|---|---|
+| Confirmed, similar levels | the bad dials can be listed once for all radios |
+| Confirmed, other levels | formula good; levels depend on the individual radio |
+| Not confirmed | another firmware or clock plan: very interesting, please report |
+
+**Especially wanted:** QMX+, radios for 160, 80, 12, 10 and 6 m, other firmware versions, other board revisions.
+
+<a id="job2"></a>
+## 2. Clean up the 25 MHz gate (modifications B and C)
+**Aim.** Decide whether the strongest birdies enter through the supply shared by the 25 MHz gate and the synthesizer.
+
+**Parts.** 33 Ω resistor and 0.1 µF X7R capacitor, size 0603. For C: 47 Ω and 100 Ω. Fine tip, magnifier, current-limited supply.
+
+**Steps**
+1. Read [CLOCK_FILTER_PROPOSAL.md](CLOCK_FILTER_PROPOSAL.md). It has the drawings. Check the connections on your board.
+2. Measure twice, with a power cycle and 15 minutes of warm-up in between:
+   `python src/qmx_birdie_check.py --out before1.json`, then `--out before2.json`.
+3. Remove power **and USB**. Build B. Inspect, check for shorts.
+4. First power-up with current limit. Does it start, connect, receive on all bands?
+5. Warm up, then `--out stepB.json` and
+   `python src/compare_checks.py before1.json before2.json stepB.json`
+6. If you like, continue with C (47 Ω), then C (100 Ω), measuring each time.
+
+**What the outcome means.** Only changes clearly larger than *before1* against *before2* count. On our radio that scatter is a few tenths of a dB.
+
+| Outcome | Meaning | Next |
+|---|---|---|
+| B lowers the 25 MHz birdies by several dB or more | the shared supply is the path | try the stronger variant of B; tell QRP Labs |
+| B does little, C helps | the clock line itself is the path | 100 Ω |
+| Neither helps | coupling through ground, inside the chip or into the mixer | undo both; try G in [HARDWARE.md](HARDWARE.md) |
+| The noise near the centre rises after C | edges too slow | back to 47 Ω or remove |
+
+**Risk.** A lifted SOT-23 pin can break. The synthesizer also makes the transmit signal: check it into a dummy load before you transmit.
+
+<a id="job3"></a>
+## 3. Find the way in of the supply lines
+**Aim.** The 116 kHz lines enter at the mixer input. Do they come by wire from the front, or magnetically?
+
+**Steps.** Run `qmx_birdie_check.py` in each state and compare with `compare_checks.py`. Look at the block "supply".
+1. Radio open, unchanged.
+2. RX_IN connected to ground through 0.1 µF at L503. **Do not transmit.**
+3. Capacitor removed; insulated copper foil, connected to ground, between the supply boards and the receiver.
+4. Unchanged again, to see the scatter.
+
+| Outcome | Meaning | Next |
+|---|---|---|
+| Step 2 removes the lines | they come from before this point | E and D |
+| Step 2 does not, step 3 weakens them | magnetic pickup | J |
+| Neither | supply of the mixer | G |
+
+**Known so far.** A short at the antenna *socket* changed nine lines by only −3.5 to +2.3 dB, and an open socket moved them the other way. So they do not enter at the socket, but depend on the impedance there.
+
+<a id="job4"></a>
+## 4. Filter the supply lines (E, D or J)
+Choose by the result of job 3. Values and drawings: [HARDWARE.md](HARDWARE.md#d-e-f-g-other-places-to-filter). Measure as in job 2. The lines to watch are at 5.2355, 5.3518, 7.0970, 7.2133 and 10.1219 MHz.
+
+<a id="job5"></a>
+## 5. Listen with an antenna
+**Aim.** On the air, band noise hides many birdies and the antenna changes the rest. Which ones matter?
+
+**Steps**
+1. Warm up with the dummy load. Run `qmx_birdie_check.py --out dummy.json`.
+2. Tune to the bad spots, e.g. 14.2982 and 7.1549 MHz, and to the FT8 frequencies. Record 60 s of IQ each, with the dummy load and with the antenna.
+3. Note the time, the antenna and the S-meter.
+4. If you use SDRIAK with the suppressor (branch `qmx-birdie-suppressor`): switch it off and on, and listen in the pauses of a strong SSB station on top of a birdie.
+
+**Expected,** by calculation: at a quiet rural site most lines remain visible, in a residential area about one of three on 40 m.
+
+**Questions:** Is any station damaged by the suppressor? Does it bring birdies back in speech pauses? A simulation says it may, see [SUPPRESSOR_PLAN.md](SUPPRESSOR_PLAN.md).
+
+<a id="job6"></a>
+## 6. Signal generator
+**Aim.** All estimates in [STRONG_SIGNALS.md](STRONG_SIGNALS.md) need a strong, clean signal to be checked.
+
+**You need** a generator with low phase noise (crystal oscillator or good laboratory generator; *not* an Si5351 board, whose own sidebands would spoil the result), a step attenuator, a 50 Ω cable.
+
+**Never transmit with the generator connected.** The QMX would feed 5 W into it. Remove key and microphone, switch VOX off, close programs that can transmit. Start at −73 dBm and do not exceed −13 dBm.
+
+| | Test | How | What it decides |
+|---|---|---|---|
+| a | **Mirror image** | carrier 24 kHz below the dial, −53 dBm, all bands; repeat at the same LO with output divider N divisible by 4 and not (`PL`) | true rejection; whether the divider matters on 20, 17 and 15 m as it does on 30 m |
+| b | **Copies beside a strong station** | carrier 5 to 20 kHz from the LO, −33 dBm; look at the distance of a birdie, and at 58.3 and 116.3 kHz | how strongly 25 MHz and the supplies modulate the LO |
+| c | **Noise of the LO** | carrier 2, 5, 10, 20, 50, 100 kHz away, −33 to −13 dBm; noise beside it | reciprocal mixing in reception |
+| d | **Folding in the ADC** | carrier 24 to 120 kHz from the LO in 1 kHz steps, −33 dBm | true folding; so far only "below about −66 dB" |
+| e | **Input filter and LO multiples** | carrier far outside the band, and at 2, 3, 5, 7 times the LO | how much strong stations on other bands matter |
+
+Record the IQ stream, read `PL;` at every point, repeat each point with the generator off.
+
+<a id="job7"></a>
+## 7. Audio clock noise
+**Aim.** Near 21.315, 14.242 and 21.080 MHz the noise rises by up to 11 dB. It appears where p·LO meets a multiple of MCLK. Why?
+
+**Known.** It explains 94 % of the changes of our noise floor. Volume zero changes nothing. Neither plain clock jitter nor the audio data fit our tests. Roelof Bakker, PA0RDT, [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
+
+**Steps.** With a spectrum analyser and a 1 pF probe: spectrum around the 13th to 18th multiple of MCLK (320 to 442 MHz), at the CPU, at the ADC and at the mixer. Then F, 47 Ω in MCLK, if you can cut the track.
+
+<a id="job8"></a>
+## 8. Small things
+- **Ferrite on the USB cable,** another port, a laptop on battery: do the tones 1000 and 2000 Hz from the LO change? Very weak (−106 dBFS): record 30 s or more.
+- **Backlight and supply voltage:** see the results of 26 December in [REPORT.md](REPORT.md#backlight-and-supply).
+
+<a id="job9"></a>
+## 9. Firmware
+For Hans Summers and QRP Labs: [FIRMWARE_PROPOSAL.md](FIRMWARE_PROPOSAL.md), with tested C code. In order of benefit:
+1. choose the supply frequency so that its harmonics miss the passband;
+2. shift the LO by up to 1 kHz when a birdie would be audible;
+3. a wider range for the `PL` command, so that PC software can do the same;
+4. other output dividers on 17 and 15 m (small gain).
+
+<a id="job10"></a>
+## 10. Suppressor
+[SUPPRESSOR_PLAN.md](SUPPRESSOR_PLAN.md): make it learn only while no strong station covers a birdie. Steps 1 to 8 need no radio. Also open: ARM is compiled but was never run; no build other than Visual Studio was tried for the stand-alone version.
+
+---
+
+## What is where
+| | |
+|---|---|
+| [BIRDIES.md](BIRDIES.md) | the explanation from top to bottom |
+| [REPORT.md](REPORT.md) | every measurement, every test, every correction |
+| [REPRODUCE.md](REPRODUCE.md) | repeat the full study |
+| [../data/README.md](../data/README.md) | tables and sample recordings |
