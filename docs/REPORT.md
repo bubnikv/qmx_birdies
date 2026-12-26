@@ -301,7 +301,7 @@ Dummy load, registers read back before and after each recording. The tables in `
 | 17 m | 32, 579 MHz | 46 / 48 / 50 | -1.5 / -0.9 / -1.8 dB |
 | 15 m | 28 and 26, 557 to 600 MHz | 38 / 40 / 42 | -1.4 / -0.7 / -1.2 dB |
 
-- Lines from harmonics above 2.2 GHz drop by 20 dB or more on 17 and 15 m when the VCO runs above about 700 MHz. The strongest line and the noise floor (-136 dBFS/Hz) do not change. @@SCANC@@
+- Lines from harmonics above 2.2 GHz drop by 20 dB or more on 17 and 15 m when the VCO runs above about 700 MHz. The strongest line and the noise floor (-136 dBFS/Hz) do not change.
 - **Same LO, many dividers** (`scopes.py`, `data/divider_test.csv`, figure in [BIRDIES.md](BIRDIES.md#5-what-is-it-not)): total power at LO 7.1429, 14.2858 and 21.4286 MHz varies by 1 to 2 dB. Exceptions at a VCO of 557 MHz with N = 78 (40 m, +14 dB) and N = 26 (15 m, +7 dB). The firmware uses N = 26 at the top of 15 m.
 
 ### The disturbance in slow motion
@@ -338,13 +338,13 @@ A shift by half a VCO period would give -31 to -34 dB on 30 m, so it does not ex
 Half of the power lies within about 165 to 230 Hz. Whole numbers bring no consistent gain. 1.7 Hz beside them the birdies pile up at the LO: *with* the lines the power there is 18 to 24 dB higher.
 
 ### Cold start and stability
-`coldstart.py`, `data/warmup_and_stability.csv`: the radio had been off for 8 hours at 21 °C. Recorded from 1.7 to 14 minutes after power-on and again from 2.5 to @@DRIFTEND@@ hours.
+`coldstart.py`, `data/warmup_and_stability.csv`: the radio had been off for 8 hours at 21 °C. Recorded from 1.7 to 14 minutes after power-on and again from 2.5 to 4.2 hours (25 rounds, one every 4 minutes).
 
 ![Warm-up](fig/warmup.png)
 
-- **Levels** are 0.3 to 0.5 dB off after two minutes and within 0.2 to 0.35 dB after 14 minutes.
+- **Levels** are 0.3 to 0.5 dB off after two minutes and within 0.2 to 0.4 dB after 14 minutes.
 - **Phases** (relative within a comb) are 3 to 6 degrees off on 40, 20 and 15 m, but 35 degrees on 17 m, and still 17 degrees after 14 minutes.
-- **When warm,** nothing moves: levels within 0.05 dB, phases within about 1 degree over @@DRIFTLEN@@.
+- **When warm,** little moves in 1.6 hours: nine lines in ten keep their level within 0.03 to 0.09 dB. Phases change by 0.3 to 1 degree (median); nine in ten stay within 0.6 degrees on 40 and 20 m, 2 on 15 m and 4 on 17 m.
 - For the suppressor this is harmless, since it follows within seconds. A stored table would not survive a warm-up.
 
 ### Folding: do overlapping lines matter?
@@ -365,7 +365,10 @@ The rise near multiples of MCLK does not behave like phase noise of a jittering 
 | -90 | 3.4 | 3.4 | 1.6 | 1.9 | 1.1 | 1.7 |
 | -80 | 1.2 | 1.4 | 1.4 | 1.4 | 0.8 | 0.9 |
 
-@@STATES@@
+### Backlight and supply
+**Open.** The reference is recorded (`experiments/states.py`, 20 settings of 8 s, present 12 V switching supply, full backlight). The comparison with a dimmed backlight and with a 9 V battery supply is still to be done.
+
+Prediction, written before the test: the birdies of the 25 MHz family stay the same within 1 dB. The supply lines stay at multiples of 116.3435 kHz, but their levels change, some up and some down.
 
 ## Hypotheses and verdicts
 

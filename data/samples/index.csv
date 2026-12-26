@@ -1,0 +1,4 @@
+file,dial,N,a,b,c,LO_Hz,content
+ft8_firmware.wav,14074100,64,35,645425,646088,14062099.1500,"example A of docs/BIRDIES.md, 100 Hz above the FT8 frequency"
+bad_firmware.wav,14298200,64,36,420787,734781,14286199.2000,"example B, beside one of the worst spots"
+supply_40m.wav,7100000,126,35,601496,831353,7087998.9206,harmonics of the switching supply at 7.0970 MHz

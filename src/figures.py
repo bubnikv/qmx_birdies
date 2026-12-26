@@ -101,7 +101,7 @@ def examples(fn="data/work/examples.npz",out="examples"):
         print(subprocess.run([os.path.abspath("src/cpp/run_file.exe"),A,O,str(N),str(a),str(b),str(c),"10"],capture_output=True,text=True).stdout.strip()); m=8*48007; T=[]
         for col,(x,ti,lo) in enumerate(((z,"as the radio tunes",d["reg"][i][0]),(d["iq"][j],"better LO, %+.0f Hz"%(d["reg"][j][0]-d["reg"][i][0]),d["reg"][j][0]),(np.fromfile(O,np.complex64),"birdies subtracted",d["reg"][i][0]))):
             f,P,Nz=spectrum(x[-m:]); ok=(abs(f)>2500)&(abs(f)<22500); L=ok&(P>Nz*20)&(P>=np.roll(P,1))&(P>np.roll(P,-1)); T.append(db(P[L].sum()+1e-20)); s=len(f)//3000; q=len(f)//s*s; g=ax[r,col]; g.axvspan(12.3,14.7,color=OR,alpha=.22,lw=0); g.plot(f[:q].reshape(-1,s).mean(1)/1e3,db(P[:q].reshape(-1,s).max(1)),color=BL,lw=.9); g.set_title((lab+", " if col==0 else "")+ti)
-            pas=ok&(f>12300)&(f<14700); h=np.where(pas)[0][np.argmax(P[pas])]; print(lab,ti,"LO %.3f reg %s total %.1f strongest %.1f in passband %.1f dBFS at %.1f Hz (USB %.1f)"%(lo,(N,a,b,c),T[-1],db(P[ok].max()),db(P[h]),f[h],f[h]-12000))
+            pas=ok&(f>12300)&(f<14700); h=np.where(pas)[0][np.argmax(P[pas])]; print(lab,ti,"LO %.3f total %.1f strongest %.1f in passband %.1f dBFS at %.1f Hz (USB %.1f)"%(lo,T[-1],db(P[ok].max()),db(P[h]),f[h],f[h]-12000))
     ax[0,0].text(13.5,-62,"what you\nhear in USB",ha="center",fontsize=8.5,color=INK); ax[0,0].set(ylim=(-140,-55),xlim=(-24,24))
     for g in ax[1]: g.set_xlabel("distance from the LO, kHz")
     for g in ax[:,0]: g.set_ylabel("level, dBFS")

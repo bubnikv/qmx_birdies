@@ -24,7 +24,7 @@ The left column shows the receiver as the firmware tunes it. Two dials serve as 
 
 | Example | What you hear in USB | What the panadapter shows |
 |---|---|---|
-| **A: 14.0741 MHz,** 100 Hz above the FT8 frequency | a tone near 820 Hz | a few lines, equally spaced and mirrored |
+| **A: 14.0741 MHz,** 100 Hz above the FT8 frequency | a tone near 830 Hz | a few lines, equally spaced and mirrored |
 | **B: 14.2982 MHz,** beside one of the worst spots | a tone near 1580 Hz, about S9 | a dense row of lines |
 
 Tune example A up by 10 Hz and its tone moves by 320 Hz. Stan Dye, KC7XE, reported this tone from another radio: 915 Hz at dial 14.0741 MHz, moving 320 Hz for 10 Hz of tuning ([sources](CREDITS.md#birdie-reports-used-for-checking)).
@@ -55,16 +55,22 @@ The sign ± means that most birdies appear twice, once on each side of the LO. F
 
 **Example A, by hand.** The CAT command `PL;` returns the settings of the synthesizer. They give the exact LO:
 
-    LO  = 25 MHz·(a + b/c)/N                       @@REGA@@
-    32 × LO = @@A32@@ MHz,   18 × 25 MHz = 450 MHz
-    f = @@AF@@ Hz, and its mirror at +@@AFM@@ Hz
-    tone in USB = @@AFM@@ − 12000 = @@ATONE@@ Hz      measured: @@AMEAS@@ Hz, @@ALEV@@ dBFS
+    PL; returns          N = 64, a = 35, b = 645425, c = 646088
+    LO  = 25 MHz·(a + b/c)/N = 14.062099150 MHz
+    32 × LO = 449.9871728 MHz,   18 × 25 MHz = 450 MHz
+    f = 32·LO − 450 MHz = −12827.2 Hz, and its mirror at +12827.2 Hz
+    tone in USB = 12827.2 − 12000 = 827.2 Hz       measured: 827.2 Hz, −79 dBFS
+
+The other one of the pair, at −12827.2 Hz, is stronger (−70 dBFS), but you do not hear it in USB.
 
 **Example B.** 28 × LO lies close to 16 × 25 MHz = 400 MHz:
 
-    LO  = @@BLO@@ MHz                              @@REGB@@
-    f = 28·LO − 400 MHz = @@BF@@ Hz
-    tone in USB = @@BTONE@@ Hz                       measured: @@BMEAS@@ Hz, @@BLEV@@ dBFS
+    PL; returns          N = 64, a = 36, b = 420787, c = 734781
+    LO  = 14.286199200 MHz
+    f = 28·LO − 400 MHz = +13577.6 Hz
+    tone in USB = 13577.6 − 12000 = 1577.6 Hz      measured: 1577.6 Hz, −63 dBFS
+
+Try it without a radio: `python src/explain.py data/samples/bad_firmware.wav` lists the tones of this recording with their formulas.
 
 The dial alone is not accurate enough for this: the firmware's LO differs from "dial − 12 kHz" by up to a few Hz, and the formula multiplies that error by p. For any dial: `python src/birdies.py predict 14298200`.
 
@@ -223,9 +229,9 @@ Twenty CAT queries per second changed nothing. *Rewriting* the synthesizer regis
 
 In the picture of chapter 1, the middle column shows the better LO and the right column the suppressor.
 
-**Example A:** @@ABETTER@@
+**Example A:** the LO 401 Hz higher (`PL48|27|0|1;`, exactly 14.0625 MHz) removes the tone. The strongest line left in the passband is at −116 dBFS instead of −79. With the suppressor at the old LO it is at −125 dBFS.
 
-**Example B:** @@BBETTER@@
+**Example B:** the LO 485 Hz lower (`PL56|32|0|1;`, 14.285714 MHz) puts the radio exactly on the bad spot, where all lines of the row fall onto the LO, 12 kHz away from the passband. Strongest line left: −122 dBFS instead of −63. With the suppressor at the old LO: −125 dBFS. A low hump of noise stays where the strong birdie was; only its steady tone can be subtracted.
 
 The two remedies complement each other. The LO choice handles noise bands and dense rows, which cannot be subtracted. The suppressor handles supply lines and wide rows, which cannot be avoided.
 
