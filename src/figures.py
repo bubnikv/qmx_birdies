@@ -1,5 +1,5 @@
 """Explanatory figures of the documents, from data/*.csv only (except 'examples', which needs data/work/examples.npz).
-  python src/figures.py path birth rise divider slow drift vco image centre supply examples      -> docs/fig/*.png"""
+  python src/figures.py path birth rise divider slow drift vco image entry imageorigin boardmap centre supply examples      -> docs/fig/*.png"""
 import csv, sys, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 BL,OR,INK,MUT,GR="#257de0","#f47230","#191919","#666666","#e7e7e7"
@@ -17,7 +17,7 @@ def path():
     for x in (14.3,33.3,52.3,71.3,90.3): arr((x,y+4.5),(x+3.4,y+4.5),INK)
     box(37,16,15,9,"synthesizer\nLO"); arr((44.5,25.3),(44.5,32.7),INK); a.text(45.5,28.4,"switches the mixer\n4 times per LO cycle",fontsize=8.5,color=MUT,va="center")
     box(8,16,17,9,"25 MHz\nreference","#e4effb",BL); arr((25.3,20.5),(36.7,20.5),INK)
-    arr((25.3,18),(36.7,18),BL,(0,(4,3))); a.text(31,13.6,"1 via the shared\nsupply (suspected)",fontsize=8.5,color=BL,ha="center",va="center")
+    arr((25.3,18),(36.7,18),BL,(0,(4,3))); a.text(31,13.6,"1 way in not\nproven",fontsize=8.5,color=BL,ha="center",va="center")
     box(75,16,15,9,"audio clocks\n24.58, 6.145 MHz","#e4effb",BL,9); arr((82.5,25.3),(82.5,32.7),INK); arr((74.7,24.5),(52.5,33),BL,(0,(4,3))); a.text(66.5,24.6,"2 into the mixer\n(path unknown)",fontsize=8.5,color=BL,ha="center",va="top")
     box(18,50,24,8,"supply converters\n116.34 kHz and multiples","#e4effb",BL,9); arr((34,49.7),(35.2,38.4),BL); a.text(36.6,46.3,"3 at the mixer input: proven;\n   by wire or magnetically: open",fontsize=8.5,color=BL,va="center")
     box(94,50,15,8,"USB 1 kHz,\nfirmware 1.5 kHz","#e4effb",BL,9); arr((101.5,49.7),(86,42.4),BL,(0,(4,3))); a.text(93,46,"4",fontsize=8.5,color=BL,ha="right")
@@ -86,6 +86,44 @@ def image():
         for d,c,k,t in ((-.13,BL,"4k","N divisible by 4"),(.13,OR,"4k+2","other even N")):
             v=np.array([float(r["image_dB"]) for r in R if r["line_MHz"]==l and r["class"]==k]); a.plot(v,i+d+np.linspace(-.07,.07,len(v)),"o",ms=5,color=c,alpha=.5,mew=0,label=t if i==0 else None); a.plot([np.median(v)]*2,[i+d-.12,i+d+.12],color=INK,lw=2.5); a.text(np.median(v),i+d+(.14 if d>0 else -.14),"%.0f"%np.median(v),ha="center",va="bottom" if d>0 else "top",fontsize=9)
     a.set_yticks(range(3),[ "60 m, 5.2355 MHz","40 m, 7.2133 MHz","30 m, 10.1219 MHz"],color=INK); a.set_ylim(-.45,2.75); a.set_xlabel("mirror image against the line itself, dB (left is better)"); a.legend(frameon=False,ncol=2,loc="upper left"); clean(a); a.grid(axis="y",visible=False); save(fig,"image_test","Mirror image: on 30 m the output divider matters")
+def entry():
+    "possible ways of 25 MHz into the mixer"
+    fig,a=plt.subplots(figsize=(11.5,5.6)); a.set(xlim=(0,115),ylim=(0,56)); a.axis("off"); fig.subplots_adjust(0,0,1,.92)
+    def box(x,y,w,h,t,c="#f5f5f5",e="#999999"): a.add_patch(FancyBboxPatch((x,y),w,h,boxstyle="round,pad=0.25,rounding_size=1",fc=c,ec=e,lw=1.3,zorder=3)); a.text(x+w/2,y+h/2,t,ha="center",va="center",fontsize=9.5,zorder=4)
+    def arr(p,q,c=INK,ls="-",cs="arc3"): a.annotate("",q,p,arrowprops=dict(arrowstyle="-|>",color=c,lw=1.7,ls=ls,shrinkA=0,shrinkB=0,connectionstyle=cs))
+    def num(x,y,n): a.text(x,y,n,color="white",fontsize=9.5,fontweight="bold",ha="center",va="center",zorder=6,bbox=dict(boxstyle="circle,pad=.25",fc=BL,ec="none"))
+    box(3,26,15,9,"25 MHz\noscillator"); box(26,26,15,9,"gate IC202","#e4effb",BL); box(52,26,17,9,"synthesizer\nIC204"); box(84,26,17,9,"mixer IC403\n4 switches")
+    arr((18.3,30.5),(25.7,30.5)); arr((41.3,30.5),(51.7,30.5)); arr((69.3,30.5),(83.7,30.5)); a.text(76.5,32,"LO: CLK0, CLK1",ha="center",fontsize=8.5,color=MUT); arr((101.3,30.5),(110,30.5)); a.text(106,32,"I, Q",ha="center",fontsize=8.5,color=MUT)
+    for p in (((10.5,35.3),(10.5,45)),((33.5,35.3),(33.5,45)),((60.5,35.3),(60.5,45)),((10.5,45),(60.5,45))): a.plot(*zip(*p),color=INK,lw=1.3)
+    a.text(12,47,"shared 3.3 V supply",fontsize=9); a.text(94,47,"5 V supply, shared with IC402 and the op-amps",fontsize=9,ha="center"); a.plot([92.5,92.5],[35.3,45],color=INK,lw=1.3); a.plot([78,107],[45,45],color=INK,lw=1.3)
+    arr((35.5,36),(58.5,36),BL,(0,(4,3)),"arc3,rad=-.32"); num(47,40.2,"1"); num(46.5,27.5,"2"); arr((90.5,43),(90.5,36),BL,(0,(4,3))); num(87.3,40,"3"); arr((33.5,25.5),(92.5,25.5),BL,(0,(4,3)),"arc3,rad=.18"); num(63,18.4,"4")
+    for i,(n,t,m) in enumerate((("1","through the shared supply","B"),("2","along the 25 MHz line itself","C"),("3","through the mixer's own supply","G"),("4","directly: ground, or through the board (on Rev 1 the gate sits behind the mixer)","new board"))): y=11.6-3.3*i; num(4,y+.1,n); a.text(6.5,y,t,fontsize=9.5,va="center"); a.text(76,y,f"tested by modification {m}" if len(m)==1 else "only a "+m,fontsize=9.5,va="center",color=MUT)
+    save(fig,"entry","How 25 MHz may reach the mixer: four suspects, none proven")
+def imageorigin():
+    "why there is a mirror image, and how good I and Q must be"
+    fig,(a,b)=plt.subplots(1,2,figsize=(11.5,4.3),constrained_layout=True,gridspec_kw=dict(width_ratios=[1,1.15]))
+    a.set(xlim=(-24,24),ylim=(0,1.45)); a.set_yticks([]); a.spines[["top","right","left"]].set_visible(False); a.axvline(0,color="#999999",lw=1); a.text(0,1.36,"LO",ha="center",color=MUT)
+    a.plot([-12]*2,[0,1.05],color=INK,lw=5); a.text(-12,1.09,"strong station",ha="center"); a.plot([12]*2,[0,.24],color=OR,lw=5); a.text(12,.29,"its mirror image,\nin your passband",ha="center",color=INK); a.set_xlabel("distance from the LO, kHz (heights symbolic)"); a.set_title("I and Q together tell the two sides apart. If they do\nnot match exactly, a ghost remains on the other side")
+    ph=np.logspace(-1,1,200); f=lambda g,p:20*np.log10(np.sqrt((g/2)**2+(np.radians(p)/2)**2))
+    for g,c,t in ((0,BL,"I and Q equally strong"),(.03,OR,"3 % difference in strength")): b.semilogx(ph,f(g,ph),color=c,lw=2,label=t)
+    m={}
+    for r in rd("image_sweep"): m.setdefault(r["band"],[]).append(float(r["image_dB"]))
+    v={k:float(np.median(x)) for k,x in m.items()}
+    off={"60m":1.1,"40m":-1.1}
+    for k,x in v.items(): b.plot([.1,.115],[x]*2,color=INK,lw=2.2); b.text(.122,x+off.get(k,0),sp(k),va="center",fontsize=8.5,bbox=dict(fc="white",ec="none",pad=.6))
+    b.set(xlim=(.1,10),ylim=(-62,-18)); b.set_xticks([.1,.3,1,3,10],["0.1","0.3","1","3","10"]); b.set_xlabel("error of the 90 degrees between I and Q, degrees"); b.set_ylabel("image against the station, dB"); b.legend(frameon=False,loc="lower right"); b.set_title("How good must they match?\nMarks at the left: this radio, by its own image sweep"); clean(b); save(fig,"image_origin","Where the mirror image comes from")
+def boardmap():
+    "places of the modifications on the Rev 1 board; own drawing, positions read from the published layout"
+    from matplotlib.patches import Rectangle
+    fig,A=plt.subplots(1,2,figsize=(12.5,4.7),constrained_layout=True)
+    def r(a,x,y,w,h,t,hot=False,fs=8.5,dy=0): a.add_patch(Rectangle((x-w/2,y-h/2),w,h,fc="#e4effb" if hot else "#f5f5f5",ec=BL if hot else "#999999",lw=1.8 if hot else 1)); a.text(x,y+dy,t,ha="center",va="center",fontsize=fs)
+    def tag(a,xy,xt,t): a.annotate(t,xy,xt,fontsize=9,ha="center",va="center",arrowprops=dict(arrowstyle="-",color=BL,lw=1.2),bbox=dict(fc="white",ec=BL,boxstyle="round,pad=.25"),zorder=5)
+    for a,x0,x1,y0,y1,t in ((A[0],65,1425,140,990,"Side with the CPU"),(A[1],70,1426,147,997,"Side with the sockets and coils")): a.set(xlim=(x0-10,x1+10),ylim=(y1+10,y0-10),aspect="equal"); a.axis("off"); a.set_title(t); a.add_patch(Rectangle((x0,y0),x1-x0,y1-y0,fc="none",ec=INK,lw=1.3))
+    a=A[0]; r(a,1105,335,226,236,"IC203  CPU"); r(a,870,298,132,60,"IC503"); r(a,658,860,150,62,"IC402"); r(a,1059,626,154,84,"IC407  ADC"); r(a,922,555,72,72,"IC406",fs=7.5); r(a,922,675,72,72,"IC405",fs=7.5); r(a,805,497,44,46,"",True); r(a,858,510,42,26,"",True); r(a,814,575,48,38,"",False); r(a,612,346,26,14,"",True); r(a,561,363,26,14,"",True); r(a,475,549,12,26,"",True); r(a,810,667,30,120,"",True)
+    tag(a,(858,498),(960,425),"IC202  B, C"); tag(a,(790,480),(690,410),"IC204  synthesizer"); a.text(784,575,"TCXO",fontsize=7.5,va="center",ha="right"); tag(a,(585,350),(480,250),"R516, R517  E"); tag(a,(470,549),(300,549),"R510  D (Rev 1 only)"); tag(a,(797,690),(610,725),"C416 to C419\nmixer capacitors, image")
+    a=A[1]; r(a,680,660,60,156,"IC403",True); r(a,642,908,82,156,"T401"); r(a,836,880,188,188,"L401"); r(a,1006,235,210,174,"T501"); r(a,1318,870,140,140,"antenna\nsocket",fs=8); r(a,174,732,204,174,"X401"); r(a,174,546,204,174,"X202"); r(a,691,500,18,34,"",True); r(a,694,556,14,26,"",True); r(a,586,693,26,14,"",True); r(a,586,566,26,14,"",True)
+    tag(a,(715,592),(900,560),"pin 16 of IC403  G"); tag(a,(698,520),(850,440),"C201, C202  A"); tag(a,(573,690),(420,760),"R413"); tag(a,(573,566),(420,520),"R414")
+    save(fig,"board_map","Where to look on the board. Letters are the modifications. Rev 1; later boards may differ")
 def centre():
     R=rd("centre_noise"); fig,a=plt.subplots(figsize=(8.6,4),constrained_layout=True)
     for k,c,l,d in (("int",BL,"PLL and divider whole numbers",-.2),("frac",OR,"same LO, PLL fractional",0),("near",INK,"1.7 Hz beside a whole-number setting",.2)):

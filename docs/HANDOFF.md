@@ -67,10 +67,12 @@ Port not found: add `--port COM6` or `--port /dev/ttyACM0`. For other bands: `--
 **Especially wanted:** QMX+, radios for 160, 80, 12, 10 and 6 m, other firmware versions, other board revisions.
 
 <a id="job2"></a>
-## 2. Clean up the 25 MHz gate (modifications B and C)
-**Aim.** Decide whether the strongest birdies enter through the supply shared by the 25 MHz gate and the synthesizer.
+## 2. Clean up the 25 MHz gate and the mixer supply (modifications B, G and C)
+**Aim.** Find out [which of four ways](BIRDIES.md#6-where-do-they-get-in) the strongest birdies take.
 
-**Parts.** 33 Ω resistor and 0.1 µF X7R capacitor, size 0603. For C: 47 Ω and 100 Ω. Fine tip, magnifier, current-limited supply.
+![Where to look](fig/board_map.png)
+
+**Parts.** 33 Ω resistor and 0.1 µF X7R capacitor, size 0603. For G: 10 Ω, 0.1 µF, 10 µF. For C: 47 Ω and 100 Ω. Fine tip, magnifier, current-limited supply.
 
 **Steps**
 1. Read [CLOCK_FILTER_PROPOSAL.md](CLOCK_FILTER_PROPOSAL.md). It has the drawings. Check the connections on your board.
@@ -80,15 +82,17 @@ Port not found: add `--port COM6` or `--port /dev/ttyACM0`. For other bands: `--
 4. First power-up with current limit. Does it start, connect, receive on all bands?
 5. Warm up, then `--out stepB.json` and
    `python src/compare_checks.py before1.json before2.json stepB.json`
-6. If you like, continue with C (47 Ω), then C (100 Ω), measuring each time.
+6. Undo B. Build G ([drawing](HARDWARE.md#d-e-f-g-other-places-to-filter)) and measure again: `--out stepG.json`.
+7. If you like, continue with C (47 Ω), then C (100 Ω), measuring each time.
 
 **What the outcome means.** Only changes clearly larger than *before1* against *before2* count. On our radio that scatter is a few tenths of a dB.
 
 | Outcome | Meaning | Next |
 |---|---|---|
 | B lowers the 25 MHz birdies by several dB or more | the shared supply is the path | try the stronger variant of B; tell QRP Labs |
-| B does little, C helps | the clock line itself is the path | 100 Ω |
-| Neither helps | coupling through ground, inside the chip or into the mixer | undo both; try G in [HARDWARE.md](HARDWARE.md) |
+| G lowers them | the supply of the mixer is the path | keep G; add B and see if both together do more |
+| Only C helps | the clock line itself is the path | 100 Ω |
+| None helps | coupling through ground, inside the chip or through the board | undo; a matter for a new board |
 | The noise near the centre rises after C | edges too slow | back to 47 Ω or remove |
 
 **Risk.** A lifted SOT-23 pin can break. The synthesizer also makes the transmit signal: check it into a dummy load before you transmit.
@@ -105,7 +109,7 @@ Port not found: add `--port COM6` or `--port /dev/ttyACM0`. For other bands: `--
 
 | Outcome | Meaning | Next |
 |---|---|---|
-| Step 2 removes the lines | they come from before this point | E and D |
+| Step 2 removes the lines | they come from before this point | E; D on Rev 1 |
 | Step 2 does not, step 3 weakens them | magnetic pickup | J |
 | Neither | supply of the mixer | G |
 
@@ -139,11 +143,13 @@ Choose by the result of job 3. Values and drawings: [HARDWARE.md](HARDWARE.md#d-
 
 | | Test | How | What it decides |
 |---|---|---|---|
-| a | **Mirror image** | carrier 24 kHz below the dial, −53 dBm, all bands; repeat at the same LO with output divider N divisible by 4 and not (`PL`) | true rejection; whether the divider matters on 20, 17 and 15 m as it does on 30 m |
+| a | **Mirror image** | the radio's own sweep gives it for the firmware's divider (below). With the generator: carrier 24 kHz below the dial, −53 dBm, all bands; repeat at the same LO with output divider N divisible by 4 and not (`PL`) | true rejection; whether the divider matters on 20, 17 and 15 m as it does on 30 m |
 | b | **Copies beside a strong station** | carrier 5 to 20 kHz from the LO, −33 dBm; look at the distance of a birdie, and at 58.3 and 116.3 kHz | how strongly 25 MHz and the supplies modulate the LO |
 | c | **Noise of the LO** | carrier 2, 5, 10, 20, 50, 100 kHz away, −33 to −13 dBm; noise beside it | reciprocal mixing in reception |
 | d | **Folding in the ADC** | carrier 24 to 120 kHz from the LO in 1 kHz steps, −33 dBm | true folding; so far only "below about −66 dB" |
 | e | **Input filter and LO multiples** | carrier far outside the band, and at 2, 3, 5, 7 times the LO | how much strong stations on other bands matter |
+
+**Without a generator** you can measure the mirror image of your radio with its built-in one: dummy load, terminal program, *Hardware tests → Image sweep*, + and − for the band. Ours: [table](STRONG_SIGNALS.md#the-mirror-image-measured). Stay out of *SWR sweep*, *LPF sweep*, *PA mod. test* and *SSB Calibration*: they transmit or drive the transmitter. The CAT command `C2` alone did not give a usable tone in our two attempts.
 
 Record the IQ stream, read `PL;` at every point, repeat each point with the generator off.
 

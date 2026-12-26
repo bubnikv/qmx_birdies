@@ -74,7 +74,7 @@ How often is the 48 kHz window of IQ mode free of supply harmonics? Calculated b
 | direct harmonics (p = 1) | 8 to 67 % of centres, by band | 100 % on all bands | at most 7 counts (0.5 %) |
 | p = 1, 3, 5 and 7 | 0 to 13 % | 100 %; 98 % on 15 m | at most 14 counts (1 %); 15 m more |
 
-This is the feature described for the QMX already, extended to the higher LO harmonics. If the shift of step 2 is used as well, calculate from the *LO*, not only from the dial.
+This is the feature [described for the QMX](https://qrp-labs.com/qmx.html) already ("Dynamic Noise Relocation"), extended to the higher LO harmonics. In our recordings with firmware 1_04_007 the supply frequency never moved. If the shift of step 2 is used as well, calculate from the *LO*, not only from the dial.
 
 <a id="output-divider"></a>
 ## Step 4: which output divider?
@@ -95,7 +95,8 @@ Hans Summers [asked](https://groups.io/g/QRPLabs/message/161858) whether it is g
 
 - **What improves** are the many weak lines from very high harmonics (above 2.2 GHz): 20 dB or more lower. The strongest birdie and the noise floor stay the same.
 - **Avoid N = 26 on 15 m.** The VCO then runs at 557 MHz, below the 600 MHz of the data sheet. Near dial 21.44 MHz the birdies were 7 dB stronger than with N = 28.
-- **Why N divisible by 4?** N = 46 or 38 has slightly less birdie power (another 0.6 dB). But on 30 m the mirror image was 13 dB stronger with N not divisible by 4 (-26 against -39 dB, 48 settings, at all eight offsets tested). On 60 and 40 m there was no clear difference; 20 to 15 m could not be tested without a signal generator. So divisible by 4 is the safe choice.
+- **Why N divisible by 4?** N = 46 or 38 has slightly less birdie power (another 0.6 dB). But on 30 m the mirror image was 13 dB stronger with N not divisible by 4 (-26 against -39 dB, 48 settings, at all eight offsets tested). On 60 and 40 m there was no clear difference; On 20 to 15 m only the firmware's own dividers were tested, with the radio's image sweep: -34, -31 and -48 dB. So divisible by 4 is the safe choice.
+- **I/Q correction** in the firmware would help more than any divider: the mirror image is the strongest unwanted effect of strong stations ([table](STRONG_SIGNALS.md#the-mirror-image-measured)).
 
 ![Mirror image](fig/image_test.png)
 

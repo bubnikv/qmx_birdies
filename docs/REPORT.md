@@ -141,8 +141,8 @@ At the 52 centres above -90 dBFS the median fell from -81 to -102; 40 improved b
 At these dials the comb closes on the LO; it is spread out when tuned a little away. Full list: `data/birdie_levels_<band>.csv`.
 
 ## Where they enter
-- **S: detector input.** One side is 20 to 36 dB stronger. Schematic candidates: R510 from the raw supply, R515/R517 from the switched 5 V.
-- **T: most likely the LO switching edges.** Both sides, phase-locked, and even LO harmonics as strong as odd ones. The MS5351M shares its supply node with the 25 MHz gate. A four-edge model shows the expected pattern but predicts unseen lines poorly (-4 to -7 dB), so this is support, not proof.
+- **S: detector input.** One side is 20 to 36 dB stronger. Schematic candidates: R515/R517 from the switched 5 V; R510 from the raw supply only on Rev 1 (470 kΩ from Rev 2 on).
+- **T: most likely the mixer at its switching moments.** Both sides, phase-locked, and even LO harmonics as strong as odd ones. The MS5351M shares its supply node with the 25 MHz gate. A four-edge model shows the expected pattern but predicts unseen lines poorly (-4 to -7 dB), so this is support, not proof.
 - **Detector even harmonics:** 2nd harmonic visible only on average, 10 to 37 dB below the fundamental response depending on band.
 
 ## Folding (aliasing) in the ADC
@@ -169,7 +169,7 @@ Three bands, clean LO, 5 repeats each, 20 commands per second:
 - **Rewriting the same PLL registers: strong effect.** Noise 100 to 320 Hz from the centre rises 10 to 26 dB, at 2 to 20 kHz 8 to 19 dB, with clicks. The test cannot tell I2C pickup from the synthesizer being disturbed. Software should send `PL` only when the setting changes.
 
 ## Higher bands
-- For the same 25 MHz harmonic, birdie level rises 19.5 +- 1.5 dB per decade of LO frequency (245 line pairs), as a fixed timing error on the LO edges would give: +11 dB from 60 to 15m. Harmonics near 375-450 MHz are the strongest on most bands (cause unknown). The number per window does not rise.
+- For the same 25 MHz harmonic, birdie level rises 19.5 +- 1.5 dB per decade of LO frequency (245 line pairs), as a fixed portion per switching of the mixer, or a fixed timing error, would give: +11 dB from 60 to 15m. Harmonics near 375-450 MHz are the strongest on most bands (cause unknown). The number per window does not rise.
 - DC noise rises 25 to 29 dB per decade; worst on 17m. Integer and ordinary fractional PLL settings are equal; *nearly* integer settings are much worse, because a comb piles up at the LO.
 
 ## Amplitude and phase model
@@ -324,7 +324,7 @@ Dummy load, registers read back before and after each recording. The tables in `
 | 7.2133 MHz | -37.3 | -36.1 | no clear difference |
 | 10.1219 MHz | -38.7 | -25.6 | 7 to 20 dB worse at all 8 offsets |
 
-A shift by half a VCO period would give -31 to -34 dB on 30 m, so it does not explain -25.6 alone. The test signals come from inside the radio; the rejection for antenna signals may differ. Other owners measured [36 to 51 dB](https://groups.io/g/QRPLabs/message/174887) (QMX 60 to 15 m) and [32 to 82 dB](https://groups.io/g/QRPLabs/message/161468) (QMX+).
+A shift by half a VCO period would give -31 to -34 dB on 30 m, so it does not explain -25.6 alone. The radio's own image sweep gives -39.5, -39.8, -37.0, -34.1, -31.1 and -47.8 dB from 60 to 15 m (`data/image_sweep.csv`), close to the values above. The test signals come from inside the radio; the rejection for antenna signals may differ. Other owners measured [36 to 51 dB](https://groups.io/g/QRPLabs/message/174887) (QMX 60 to 15 m) and [32 to 82 dB](https://groups.io/g/QRPLabs/message/161468) (QMX+).
 
 ### Noise in the centre
 `centre.py`, `data/centre_noise.csv`: 130 settings, 10 s each. Noise power within 3 kHz of the LO, single lines excluded, median in dBFS:
@@ -403,14 +403,15 @@ Prediction, written before the test: the 25 MHz birdies stay the same within 1 d
 | Raised noise belongs to the audio clock | Reiner, DL8LRZ; Roelof Bakker, PA0RDT; AB1WX | noise floor on six bands | **confirmed**; how it arises is open |
 | Whole-number PLL lowers the centre noise | OK1IAK | 130 settings | **not confirmed** |
 | VCO just above 600 MHz is a good choice | question by Hans Summers, G0UPL | 1,072 settings | slightly worse than 700 to 900 MHz |
-| Level grows like a timing error of the LO | this project | slope 19 dB per decade | **fits**, not proven |
+| Level grows like a timing error of the LO | this project | slope 19 dB per decade | slope fits, but a timing error needs a carrier: about 450 ps of wobble even with -40 dBm of LO leakage. **Unlikely alone** |
+| A fixed portion enters at each switching of the mixer | this project | same slope; both sides and even multiples; level depends on the antenna side (short / open) | **fits**, not proven |
 | 25 MHz enters through the shared supply of gate and synthesizer | this project, from the schematic | needs modification B | **open** |
 | A cleaner or lower supply voltage weakens the strong birdies | this project's question | 12 V, 9 V power bank, 12 V | **refuted**; only supply lines change |
 | The backlight makes the 58.333 kHz lines | this project | backlight off | **refuted** |
 | USB traffic makes birdies | | 20 queries per second | **no effect**; rewriting the PLL registers raises the noise |
 
 ## Limits
-One radio, one firmware, dummy load. Mirror image and divider effects on 20, 17 and 15m were not measurable without a signal generator. Birdie amplitude and phase depend on the antenna impedance; no real antenna was measured. The synthesizer's second PLL cannot be read by CAT: a fixed frequency would have shown in the blind search, a drifting one at p above 21 would not. USB 12/48 MHz not separable from the 168 MHz CPU clock. The schematic is a third-party redraw of Rev 1.
+One radio, one firmware, dummy load. The effect of the divider on the mirror image was not measurable on 20, 17 and 15m. Birdie amplitude and phase depend on the antenna impedance; no real antenna was measured. The synthesizer's second PLL cannot be read by CAT: a fixed frequency would have shown in the blind search, a drifting one at p above 21 would not. USB 12/48 MHz not separable from the 168 MHz CPU clock. The schematic is a third-party redraw of Rev 1.
 
 ## Corrections to earlier statements
 - Family A was described as folding at the ADC modulator. Its shape says otherwise; see *Folding*.

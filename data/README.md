@@ -53,6 +53,7 @@ Made by `src/experiments/export.py` from recordings; figures by `src/figures.py`
 | `vco_scan.csv` | one dial with one divider: total power, strongest line, number of lines, power by harmonic range, noise | [which divider?](../docs/FIRMWARE_PROPOSAL.md#output-divider) |
 | `divider_test.csv` | the same LO made with another divider | [not the dividers](../docs/BIRDIES.md#5-what-is-it-not) |
 | `image_test.csv` | one supply line and its mirror image | [mirror image](../docs/STRONG_SIGNALS.md#the-mirror-image-measured) |
+| `image_sweep.csv` | one pass of the radio's built-in image sweep on one band, read from its screen | [mirror image](../docs/STRONG_SIGNALS.md#the-mirror-image-measured) |
 | `centre_noise.csv` | noise density at 3 Hz to 1 kHz from the LO, power within 3 kHz. `setting`: `int` whole-number PLL, `frac` same LO with a fractional PLL, `off` 300 Hz beside, `near` 1.7 Hz beside, `typ` ordinary dials | [noise in the centre](../docs/BIRDIES.md#7-the-noise-in-the-centre) |
 | `slow_motion.csv` | I and Q against the time between LO edge and 25 MHz edge | [the disturbance itself](../docs/BIRDIES.md#4-where-are-the-bad-spots-and-why-are-the-high-bands-worse) |
 | `warmup_and_stability.csv` | one comb in one recording, compared with the last one | [warm-up](../docs/REPORT.md#cold-start-and-stability) |

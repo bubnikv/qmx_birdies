@@ -67,4 +67,4 @@ Copy `src/`, `docs/REPRODUCE.md` and `requirements.txt` to an empty folder, with
 - Test a model only on recordings it was not fitted to.
 
 ### What may differ on another radio
-Birdie frequencies should agree if firmware and clocks are the same. Amplitudes and phases will differ, so the canceller table must be measured per radio.
+Birdie frequencies should agree if firmware and clocks are the same. Amplitudes and phases will differ, so phases and amplitudes measured here cannot be reused. The present suppressor learns them by itself.

@@ -84,7 +84,7 @@ The dial alone is not accurate enough for this: the firmware's LO differs from "
 
 ## 3. Which clocks are responsible?
 
-**Answer:** four sources, all derived from one 25 MHz crystal oscillator, except for the USB tones.
+**Answer:** three main sources (the 25 MHz reference, the audio clocks and the switching supplies) and a weak timer. All are derived from one 25 MHz crystal oscillator. Only the USB tones follow the PC.
 
 ![Where the birdies come from](fig/path.png)
 
@@ -118,7 +118,7 @@ The dial alone is not accurate enough for this: the firmware's LO differs from "
 - **Signature:** one side only, like a real station, at fixed radio frequencies: 5.2355, 5.3518, 7.0970, 7.2133, 10.1219 MHz and more.
 - **Why one side:** they enter at the mixer *input* and are received like a station.
 - **Does another power supply help?** No. On 9 V from a power bank instead of 12 V, the lines keep their frequencies, and single ones change by −8 to +3 dB. They come from the radio's own converters.
-- **Remedies:** the LO does not help. A change of the supply frequency by at most 0.5 % would move them out of the window. QRP Labs designed the supply for that; Hans Summers wrote in February 2024 that the code [was not enabled yet](https://groups.io/g/QRPLabs/message/117583), and that avoidance is [on the to-do list](https://groups.io/g/QRPLabs/message/179853). Suppressor; hardware modifications D, E, J.
+- **Remedies:** the LO does not help. A change of the supply frequency by at most 0.5 % would move them out of the window. QRP Labs designed the supply for that; Hans Summers wrote in February 2024 that the code [was not enabled yet](https://groups.io/g/QRPLabs/message/117583), and that avoidance is [on the to-do list](https://groups.io/g/QRPLabs/message/179853). Suppressor; hardware modifications E, J (D only on Rev 1 boards).
 
 <a id="src-fixed"></a>
 
@@ -129,7 +129,7 @@ The dial alone is not accurate enough for this: the firmware's LO differs from "
 
 ## 4. Where are the bad spots, and why are the high bands worse?
 
-**Answer:** near simple fractions of 25 MHz. On the higher bands the same disturbance is stronger, as a fixed error in the *timing* of the LO would be.
+**Answer:** near simple fractions of 25 MHz. On the higher bands the same disturbance is stronger, because the mixer switches more often.
 
 ![Bad dial spots](fig/fig_levels.png)
 
@@ -152,7 +152,9 @@ Each mark is one LO multiple; its height is the strongest line it makes near tha
 
 ![Levels rise with frequency](fig/rise.png)
 
-Suppose the edges of the LO come too early or too late by a tiny fixed time t. The phase error is 2π·LO·t, so it grows in proportion to the LO: 20 dB for ten times the frequency. We measured 19 dB. From 60 to 15 m that makes about 11 dB. The number of birdies per window does not rise.
+Suppose every switching of the mixer lets a tiny, equal portion of the disturbance through. At ten times the LO there are ten times as many portions per second: 20 dB more. We measured 19 dB. From 60 to 15 m that makes about 11 dB. The number of birdies per window does not rise.
+
+A fixed error in the *timing* of the LO edges would give the same slope. But a timing error alone makes no tone; it needs a signal to act on, and with a dummy load there is none. Even if −40 dBm of the LO leaked into the mixer input, the edges would have to wobble by about 450 ps to make the strongest birdie. So timing alone is unlikely.
 
 **The disturbance itself can be seen.** Close to a bad spot, each LO edge arrives a little later within the 25 MHz cycle than the one before. The receiver then works like a sampling oscilloscope and draws the disturbance in slow motion:
 
@@ -162,7 +164,7 @@ It rings with a period of about 2.4 ns on 40 m, which is about 400 MHz. That fit
 
 **Another view of the same law.** Helmersson [found](https://groups.io/g/QRPLabs/message/161760) that the strength falls as 1/p and 1/q for LO = 25 MHz·q/p. Our levels fall as p to the power −0.86 and q to −0.96 for p above 60, which is close; below that the 400 MHz peak hides the rule. They also saw odd denominators 6 dB stronger. We see the opposite, even p about 3 dB stronger. The reason is open.
 
-*How sure:* the levels and the slope are **measured**. That the cause is a timing error is **assumed**; it fits, but other causes could give the same slope.
+*How sure:* the levels and the slope are **measured**. The explanation by portions per switching is **assumed**; it fits the slope.
 
 ## 5. What is it *not*?
 
@@ -209,10 +211,14 @@ Grey area: normal scatter of weak lines. Only the lines of the radio's own conve
 | Source | Entry point | Evidence | How sure |
 |---|---|---|---|
 | Supplies | mixer input | one side only; depends on what is connected to the socket | **measured**; by wire or magnetically: **open** |
-| 25 MHz | the LO edges, through the supply shared by the synthesizer and the 25 MHz gate | both sides equal; even multiples as strong as odd ones; grows with frequency; the schematic shows the shared node | **assumed** |
+| 25 MHz | the mixer, at the moments it switches | both sides about equal, even multiples as strong as odd ones: a signal at the mixer input would be one-sided and favour odd multiples; grows with frequency; changes when the antenna socket is shorted or opened | **assumed**; how it gets there: **open** |
 | Audio clocks | mixer or synthesizer | shape across the window | **open** |
 
-**A test that would decide the most important point** is modification B: a resistor and a capacitor in the supply of the 25 MHz gate. If the 25 MHz birdies drop, the shared supply is the path. If not, coupling inside the chip or through ground remains. See [HANDOFF.md](HANDOFF.md).
+![Four suspects](fig/entry.png)
+
+**How much is needed?** The strongest birdie (−62 dBFS) is about 90 fC per LO cycle at the mixer. If 1 to 2 pF couple the mixer's supply into the signal, 50 to 100 mV of noise near 400 MHz on that supply would do. This is an estimate; nobody has measured the supply.
+
+**Tests that would decide it:** modification B (supply of the 25 MHz gate), C (25 MHz line) and G (supply of the mixer), *one at a time*. See [job 2](HANDOFF.md#job2).
 
 ## 7. The noise in the centre
 
@@ -235,6 +241,10 @@ Grey area: normal scatter of weak lines. Only the lines of the radio's own conve
 | **By hand:** tune 20 to 50 Hz away and use RIT | often enough, because birdies move p times as fast ([KC7XE](https://groups.io/g/QRPLabs/message/183176)) | trial and error |
 | **Hardware** ([HARDWARE.md](HARDWARE.md)) | not built | |
 
+**The better LO at 62 dials,** moved by at most 5 kHz. Orange: the firmware's LO. Blue: the better one. Large gains at the bad spots, little change elsewhere, a few dials slightly worse:
+
+![Better LO at 62 dials](fig/clean_lo.png)
+
 In the picture of chapter 1, the middle column shows the better LO and the right column the suppressor.
 
 **Example A:** the LO 401 Hz higher (`PL48|27|0|1;`, exactly 14.0625 MHz) removes the tone. The strongest line left in the passband is at −116 dBFS instead of −79. With the suppressor at the old LO it is at −125 dBFS.
@@ -242,6 +252,8 @@ In the picture of chapter 1, the middle column shows the better LO and the right
 **Example B:** the LO 485 Hz lower (`PL56|32|0|1;`, 14.285714 MHz) puts the radio exactly on the bad spot, where all lines of the row fall onto the LO, 12 kHz away from the passband. Strongest line left: −122 dBFS instead of −63. With the suppressor at the old LO: −125 dBFS. A low hump of noise stays where the strong birdie was; only its steady tone can be subtracted.
 
 The two remedies complement each other. The LO choice handles noise bands and dense rows, which cannot be subtracted. The suppressor handles supply lines and wide rows, which cannot be avoided.
+
+**A menu setting to try?** *PLL Denom. max.* limits the fraction in the synthesizer; the [manual](https://qrp-labs.com/images/qmx/manuals/operation_1_05_000.pdf) offers it as an experiment against birdies. We did not test it. Our tests suggest little gain: whole-number and fractional settings of the same LO are equally good. What counts is where the LO lands, and a small limit only shifts it by chance.
 
 **Which program?** The clean LO: `python src/birdies.py plan <dial>` prints the `PL` command. The suppressor: C++ code in `src/cpp/`, and in the QMX module of SDRIAK on the branch `qmx-birdie-suppressor`. For the firmware itself: [FIRMWARE_PROPOSAL.md](FIRMWARE_PROPOSAL.md).
 

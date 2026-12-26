@@ -10,7 +10,7 @@ The input filter does not help here: every station of the band reaches the mixer
 
 | Effect | Where the strong station has to be | Strength relative to the station | Source |
 |---|---|---|---|
-| **Mirror image** | 24 kHz below the dial | **about -39 dB** on 60 m, **-37 dB** on 40 m; 30 m: -39 dB with N divisible by 4, -26 dB with other even N | measured on weak supply lines, 144 settings. Other owners: [36 to 51 dB](https://groups.io/g/QRPLabs/message/174887) on a 60-15 m QMX, [32 to 82 dB](https://groups.io/g/QRPLabs/message/161468) on a QMX+ |
+| **Mirror image** | 24 kHz below the dial | **-31 dB** (17 m) to **-48 dB** (15 m), see [below](#the-mirror-image-measured); on 30 m 13 dB worse if N is not divisible by 4 | measured with the radio's own generator and with weak supply lines. Other owners: [36 to 51 dB](https://groups.io/g/QRPLabs/message/174887) on a 60-15 m QMX, [32 to 82 dB](https://groups.io/g/QRPLabs/message/161468) on a QMX+ |
 | ADC folding | about 36 to 33 kHz below the LO (45 to 48 kHz below the dial) | not visible, below about -66 dB | measured with birdies |
 | ADC folding, weak spot | about 74 to 118 kHz from the LO | -65 dB at worst | measured with birdies |
 | Sidebands of the LO (PA3FWM's interpolator steps) | depends on the PLL setting; about 4 % of dials have one within 500 kHz | -77 dB (15 m) to -90 dB (40 m) | measured |
@@ -24,7 +24,7 @@ Speech bandwidth 2.4 kHz. S9+40 dB is -33 dBm, S9+60 dB is -13 dBm.
 
 | Effect | Station S9+40 dB | Station S9+60 dB |
 |---|---|---|
-| Mirror image (-37 dB) | **-70 dBm** | **-50 dBm** |
+| Mirror image (-31 to -48 dB) | **-64 to -81 dBm** | **-44 to -61 dBm** |
 | ADC folding | below -99 dBm | below -79 dBm |
 | Sidebands of the LO | -123 to -110 dBm | -103 to -90 dBm |
 | Noise of the LO, 5 kHz away | -123 dBm | -103 dBm |
@@ -49,7 +49,17 @@ The open points need a signal generator: see [job 6](HANDOFF.md#job6).
 4. **ADC folding:** a steeper filter before the ADC. Vojtech Bubnik, OK1IAK, [pointed out](https://groups.io/g/QRPLabs/message/166836) the much steeper filter of the Elecraft KX2; it calculates to 17 dB more loss at 48 kHz and 25 dB more at 96 kHz than the QMX.
 
 ### The mirror image, measured
-The supply lines enter at the mixer input like a station, so they can serve as test signals. 144 settings, no signal generator:
+![Where the mirror image comes from](fig/image_origin.png)
+
+**With the radio's own image sweep** (built-in generator, dummy load, firmware's own dividers, `data/image_sweep.csv`):
+
+| 60 m | 40 m | 30 m | 20 m | 17 m | 15 m |
+|---|---|---|---|---|---|
+| -39.5 dB | -39.8 | -37.0 | -34.1 | -31.1 | -47.8 |
+
+Two or three passes per band agree within 0.3 dB, except one pass on 17 m (-33.4). The sweep covers a few kHz around one frequency per band. It does not simply get worse with frequency, so a fixed delay between I and Q is not the whole reason.
+
+**With supply lines as test signals.** The supply lines enter at the mixer input like a station, so they can serve as test signals. 144 settings, no signal generator:
 
 ![Mirror image](fig/image_test.png)
 
@@ -141,5 +151,5 @@ With a signal generator and 50 ohm: the filter curve, a tone at 2 and 3 times th
 - Dan, KE9ELM: *Thoughts on the QMX Lowpass Filters*, 17 October 2026, [group files](https://groups.io/g/QRPLabs/files/LPF_Thoughts_doc_17Oct2026.pdf)
 - [Sherwood Engineering, QMX test, January 2025](https://ok1if.hamqth.com/QMX/QRP-Labs-QMX-1cSherwood.pdf)
 - [Elecraft KX2 schematics](http://www.radiomanual.info/schemi/Vari/Elecraft_KX-2_sch_2017.pdf)
-- ITU-R P.372, radio noise: man-made noise medians. Residential values checked in [NTIA report 11-478](https://its.ntia.gov/publications/download/11-478.pdf); quiet rural values are from memory, still to be checked
+- ITU-R P.372, radio noise: man-made noise medians. Residential values checked in [NTIA report 11-478](https://its.ntia.gov/publications/download/11-478.pdf); quiet rural values checked in [P.372-18](https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.372-18-202609-I!!PDF-E.pdf), September 2026
 - `REPORT.md` for our folding and sideband measurements; [CREDITS.md](CREDITS.md) for ideas and sources

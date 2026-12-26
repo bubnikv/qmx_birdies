@@ -54,7 +54,8 @@ N6HAN, KC7XE, VA2WLM, G0FCU, YO3GFH, G0KLH, KK7ER, K8DDV and Anders Helmersson. 
 
 ## Schematics, manuals and measurements
 
-- QMX Rev 1 searchable schematic, compiled by G4GIR, 17 February 2025
+- QMX Rev 1 searchable schematic, compiled by G4GIR, 17 February 2025, and the layout behind the board picture
+- QRP Labs schematics: QMX [Rev 2](https://qrp-labs.com/images/qmx/manuals/schematics_rev2.pdf), [Rev 5](https://qrp-labs.com/images/qmx/manuals/schematics_rev5.pdf), [QMX+2](https://qrp-labs.com/images/qmxp/manuals/schematics5.pdf)
 - QRP Labs: [QMX page](https://qrp-labs.com/qmx.html), [CAT manual](https://qrp-labs.com/images/qmx/manuals/cat_1_04_004.pdf), [operating manual](https://qrp-labs.com/images/qmx/manuals/operation_1_04_004.pdf)
 - Elecraft KX2 schematics: [Elecraft](https://ftp.elecraft.com/KX2/Manuals%20Downloads/E740324%20KX2%20Schematic%20Files%20RevA.pdf), [the copy we read](http://www.radiomanual.info/schemi/Vari/Elecraft_KX-2_sch_2017.pdf)
 - [Sherwood Engineering, QMX test, January 2025](https://ok1if.hamqth.com/QMX/QRP-Labs-QMX-1cSherwood.pdf)

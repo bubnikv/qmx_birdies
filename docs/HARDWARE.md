@@ -2,9 +2,11 @@
 
 For builders. What could be changed in the radio, why, with which parts, and what to expect.
 
-**No modification here has been built or tested.** The ranking rests on measurements of one QMX (60 to 15 m, firmware 1_04_007, dummy load), the third-party Rev 1 schematic by G4GIR, and calculation. Boards differ: check every part number and connection on your own board with a meter first.
+**No modification here has been built or tested.** The ranking rests on measurements of one QMX (60 to 15 m, firmware 1_04_007, dummy load), the third-party Rev 1 schematic by G4GIR, and calculation. Our radio is probably Rev 2 or later, because Rev 1 was the 80 to 20 m version. We compared the official schematics of [Rev 2](https://qrp-labs.com/images/qmx/manuals/schematics_rev2.pdf) and [Rev 5](https://qrp-labs.com/images/qmx/manuals/schematics_rev5.pdf): the 25 MHz circuit and the mixer are the same, R510 is not (see D). Boards differ: check every part number and connection on your own board with a meter first.
 
-**If you do only one thing: modification B.** It tests the main suspicion, needs one lifted pin and two parts, and can be undone.
+**If you do only one thing: modification B, then G.** Do them one at a time and measure in between, so that the result shows which way is real. Each needs one lifted pin and two or three parts, and can be undone.
+
+![Where to look](fig/board_map.png)
 
 How to do and report a modification, step by step: [HANDOFF.md](HANDOFF.md). Why the birdies exist at all: [BIRDIES.md](BIRDIES.md).
 
@@ -23,11 +25,12 @@ Even 10 dB less from a modification would leave the strongest birdie near −72 
 
 | Birdies | Strongest | Example dials, MHz | Likely way in | Changes |
 |---|---|---|---|---|
-| [25 MHz harmonics](BIRDIES.md#src-25mhz) | −62 dBFS | 14.2977, 21.4406, 7.1549 | supply shared by the 25 MHz gate and the synthesizer | **B, C**, then G |
+| [25 MHz harmonics](BIRDIES.md#src-25mhz) | −62 dBFS | 14.2977, 21.4406, 7.1549 | [four suspects](BIRDIES.md#6-where-do-they-get-in), none proven | **B, G**, then C |
 | [Audio clock lines](BIRDIES.md#src-audio) | −80 | 14.242, 14.057 | not located | F; for the mixtures with 25 MHz also B, C |
 | [Audio noise bands](BIRDIES.md#src-audio) | +11 dB of noise | 21.315, 14.242, 21.080 | not known | F, uncertain |
-| [Supply lines](BIRDIES.md#src-supply) | −90 | 5.2355, 7.0970, 7.2133, 10.1219 | mixer input | firmware; **E, D**, or J |
+| [Supply lines](BIRDIES.md#src-supply) | −90 | 5.2355, 7.0970, 7.2133, 10.1219 | mixer input | firmware; **E**, or J; D on Rev 1 |
 | 58.333 kHz lines | −100 | multiples of 58.333 kHz | mixer input; source unknown, not the backlight | find the source first |
+| [Mirror image](STRONG_SIGNALS.md#the-mirror-image-measured) of stations | −31 to −48 dB | 24 kHz away | I and Q not equal | [below](#mirror-image) |
 | [Fixed tones](BIRDIES.md#src-fixed) at 1000 and 2000 Hz | −106 | any | USB | K |
 | Fixed tones at 1500 Hz | about −106 | any | audio blocks of the firmware | none |
 | [Noise in the centre](BIRDIES.md#7-the-noise-in-the-centre) | | panadapter only | supply noise in the synthesizer? | I, A |
@@ -41,11 +44,11 @@ Rank = chance that it works, times what it would improve.
 | Rank | Change | Chance | Effort |
 |---|---|---|---|
 | 1 | **B** filter in the supply of the 25 MHz gate | fair to good | one SOT-23 pin lifted |
-| 2 | **C** resistor in the output of the 25 MHz gate | fair | one SOT-23 pin lifted |
-| 3 | **E, D** filter the two bias feeds of the antenna path | fair | E easy, D moderate |
-| 4 | **J** calm the supply converters | fair | easy to moderate |
-| 5 | **F** resistors in the audio clock lines | fair for the lines, open for the noise | hard: cut tracks |
-| 6 | **G** filter in the mixer supply | low to fair | one pin lifted |
+| 2 | **G** filter in the mixer supply | fair to good | one pin lifted |
+| 3 | **C** resistor in the output of the 25 MHz gate | fair | one SOT-23 pin lifted |
+| 4 | **E** filter the bias feed of the antenna path | fair; QRP Labs did it on its newest board | easy |
+| 5 | **J** calm the supply converters | fair | easy to moderate |
+| 6 | **F** resistors in the audio clock lines | fair for the lines, open for the noise | hard: cut tracks |
 | 7 | **A** damping capacitor | sure to do what is calculated, but small benefit | easy |
 | 8 | **I** own regulator for the synthesizer | low to fair | hard; can stop the radio from starting |
 | 9 | Low-pass filter before the mixer | low for birdies, which arise inside the radio | moderate |
@@ -54,7 +57,7 @@ Rank = chance that it works, times what it would improve.
 ## The changes one by one
 
 ### A, B, C: clean up the 25 MHz reference
-**Reasoning.** The gate IC202 passes the 25 MHz on to the synthesizer and to the CPU. At every edge it draws a short spike of current from a supply node that it shares with the synthesizer. The spike can shift the edges of the LO. That fits the observations: levels grow with the LO frequency, and the disturbance rings near 400 MHz. It is not proven.
+**Reasoning.** The gate IC202 passes the 25 MHz on to the synthesizer and to the CPU. At every edge it draws a short spike of current from a supply node that it shares with the synthesizer. The spike can reach the LO outputs and with them the mixer. That fits the observations: levels grow with the LO frequency, and the disturbance rings near 400 MHz. It is not proven, and it is [not the only possible way](BIRDIES.md#6-where-do-they-get-in).
 
 - **B:** 33 Ω in the supply pin of IC202, with 0.1 µF directly at the pin. Stronger variant: ferrite 600 Ω + 10 Ω + 0.1 µF. Calculated: 26 or 47 dB less gate noise at the synthesizer at 400 MHz.
 - **C:** 47 Ω, later 100 Ω, in the output of IC202. Slower edges: calculated 7 or 12 dB less at 400 MHz.
@@ -68,10 +71,10 @@ Drawings, pin-level view, parts and the calculation: **[CLOCK_FILTER_PROPOSAL.md
 
 | | Reasoning | Expected effect | Risk |
 |---|---|---|---|
-| **D** Replace R510 (10 kΩ) by 2 × 5.1 kΩ with 10 nF, 50 V from the middle to ground | R510 ties the raw +12 V, which carries the converters' current pulses, straight to the antenna path. The supply lines depend on the impedance there, which fits but does not prove this path | about 60 dB more rejection at 7 MHz *on this path* | check receive/transmit switching |
-| **E** 0.1 µF from the junction R516/R517/L514 to ground | the similar network R514/R515/L504 has this capacitor (C513); the schematic shows none here | supply lines weaker, if they come this way | low |
+| **D** Replace R510 (10 kΩ) by 2 × 5.1 kΩ with 10 nF, 50 V from the middle to ground | R510 ties the raw +12 V, which carries the converters' current pulses, straight to the antenna path. The supply lines depend on the impedance there, which fits but does not prove this path | about 60 dB more rejection at 7 MHz *on this path* | **only for Rev 1.** From Rev 2 on, R510 is 470 kΩ: 33 dB less gets through, nothing to do. Check receive/transmit switching |
+| **E** 0.1 µF from the junction R516/R517/L514 to ground | the similar network R514/R515/L504 has this capacitor (C513); the QMX schematics show none here, up to Rev 5. QRP Labs added it (C530) in the [QMX+2](https://qrp-labs.com/images/qmxp/manuals/schematics5.pdf) | supply lines weaker, if they come this way | low |
 | **F** 47 Ω in series with MCLK, then BCK and WS, at the CPU end | slower edges on lines that run to two chips. Also [suggested by Ryuji Suzuki, AB1WX](https://groups.io/g/QRPLabs/message/161776) | weaker audio clock lines | tracks must be cut; best in a new board |
-| **G** 10 Ω in the supply of the mixer IC403 (pin 16), 0.1 µF + 10 µF to ground | noise there moves the point at which the mixer switches. IC403 shares 5 V with IC402 and the op-amps | less of whatever enters through this supply | low |
+| **G** 10 Ω in the supply of the mixer IC403 (pin 16), 0.1 µF + 10 µF to ground | the mixer's switches are driven from this 5 V, unfiltered and shared with IC402 and the op-amps. Noise on it passes into the signal at each switching. That explains more of the observations than a timing error of the LO | 25 MHz birdies weaker, if they come this way | low |
 
 ### J: calm the supply converters
 0.1 µF ceramic close to Q108 and to the switch of the 3.3 V converter; snubber 10 Ω + 470 pF across D106 and D107; grounded, insulated shield between the supply boards and the receiver coils. This weakens the source and the magnetic pickup in T401 and the filter coils.
@@ -96,16 +99,34 @@ A low-noise 3.3 V regulator for IC204 only. It removes slow supply noise that a 
 ### K: ferrite on the USB cable
 Or a USB isolator, or another port. The tones at 1000 and 2000 Hz follow the PC's clock.
 
+<a id="mirror-image"></a>
+## Against the mirror image
+A strong station leaves a ghost 24 kHz away, because I and Q are not exactly equal and not exactly 90° apart. Measured on this radio: −31 dB (17 m) to −48 dB (15 m).
+
+![Where the mirror image comes from](fig/image_origin.png)
+
+| Rank | Change | Why |
+|---|---|---|
+| 1 | **Correct I and Q in software,** separately for each audio frequency | no soldering, removes all causes at once. The [manual](https://qrp-labs.com/images/qmx/manuals/operation_1_05_000.pdf) says the firmware has no correction yet and that a later one probably will |
+| 2 | **Output divider N divisible by 4** | 13 dB better on 30 m; the firmware's dividers there and on most bands already are |
+| 3 | **Equal mixer capacitors C416 to C419:** 1 %, C0G, or picked with a meter | 5 % difference alone limits the image to about −39 dB at 12 kHz. Our data fit about 3 %, but not firmly |
+| 4 | **0.1 % resistors** for R413, R414, R416, R417, R420, R421; equal C422 to C425 | 1 % difference in gain limits the image to −46 dB |
+| 5 | Check the winding of T401 | only if the image is much worse than here; the manual names it as the usual fault |
+
+2 to 5 are calculated or measured in part; no part has been changed.
+
 ## Ideas for a new board
 The Elecraft KX2 is a similar receiver with the same synthesizer. Vojtech Bubnik, OK1IAK, [compared the two](https://groups.io/g/QRPLabs/message/166836). From its schematic:
 
 | KX2 | Benefit in the QMX |
 |---|---|
 | steeper filter before the ADC: by calculation 17 dB more loss at 48 kHz, 25 dB more at 96 kHz, for 4 dB of loss at 12 kHz | no folding of strong stations |
-| synthesizer runs at 4 times the LO, a flip-flop makes I and Q | better mirror image rejection |
+| synthesizer runs at 4 times the LO, two flip-flops make I and Q | mainly for 160 and 80 m, where the synthesizer cannot go low enough within its data sheet. For the image alone it is hardly worth it: software also corrects the errors of the capacitors and the gain |
 | own regulator for the synthesizer | see I |
 | supply converter locked to a chosen frequency | lines stay where they are harmless |
 | input filters with several resonant circuits | broadcast stations stay out, see [STRONG_SIGNALS.md](STRONG_SIGNALS.md) |
+
+On the Rev 1 board the 25 MHz oscillator and its gate lie almost exactly behind the mixer IC403, on the other side. More distance, or solid ground between them, would be worth trying in a new layout.
 
 Also: separate supply filters for VDD and VDDO of the synthesizer, and one common clock for synthesizer and ADC, as [suggested by Anders Helmersson, SM5KAE](https://groups.io/g/QRPLabs/message/152830).
 

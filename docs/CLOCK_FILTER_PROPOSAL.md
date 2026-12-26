@@ -2,14 +2,14 @@
 
 Building instructions for modifications A, B and C of [HARDWARE.md](HARDWARE.md). How to measure and report: [job 2](HANDOFF.md#job2).
 
-**Status: untested idea.** Nothing has been built. It is based on birdie measurements of one QMX, a third-party schematic (G4GIR, QMX Rev 1, version 1b) and a calculation. Your board revision may differ: check every connection with a meter first.
+**Status: untested idea.** Nothing has been built. It is based on birdie measurements of one QMX, a third-party schematic (G4GIR, QMX Rev 1, version 1b) and a calculation. The 25 MHz circuit is the same in the official [Rev 5](https://qrp-labs.com/images/qmx/manuals/schematics_rev5.pdf) schematic. Your board may still differ: check every connection with a meter first.
 
 ## Why
-The strongest birdies are harmonics of the 25 MHz clock, mostly near 375 to 450 MHz. They grow with LO frequency as a fixed timing error on the LO edges would. The schematic offers a plausible way in:
+The strongest birdies are harmonics of the 25 MHz clock, mostly near 375 to 450 MHz. How they reach the mixer is [not proven](BIRDIES.md#6-where-do-they-get-in). The schematic offers a plausible way in:
 
 ![Present circuit](fig/clock_now.png)
 
-1. **Shared supply.** The gate IC202 switches at 25 MHz and draws a current spike at each edge. It hangs on the same node as both synthesizer supply pins. VDDO feeds the LO output drivers, so noise there can shift the LO edges.
+1. **Shared supply.** The gate IC202 switches at 25 MHz and draws a current spike at each edge. It hangs on the same node as both synthesizer supply pins. VDDO feeds the LO output drivers, so noise there can reach the mixer with the LO.
 2. **Capacitors do little at 400 MHz.** Above roughly 20 MHz a 0.1 uF capacitor acts as a small inductor. Another capacitor alone will not separate the two chips; it takes something in series.
 3. **Fast 3.3 V edges on the clock line.** One gate drives the synthesizer and the CPU, without a series resistor. The genuine Si5351A allows at most 1.3 V on XA. I found no datasheet for the MS5351M clone, so its limit is unknown.
 4. **The present filter resonates.** L201 (47 uH) with 2 x 0.1 uF peaks near 52 kHz, by up to about 24 dB if the coil has 1 ohm. It amplifies the 58 kHz timer frequency by about 11 dB and lowers the 116 kHz supply PWM by only 12 dB.
@@ -65,7 +65,7 @@ Pin-level view for steps B and C:
 |---|---|
 | B lowers the birdies clearly more than the before1/before2 scatter | shared supply confirmed as a main path |
 | B does little, C helps | the clock line itself is the path |
-| Neither helps | coupling through ground, inside the synthesizer, or into the mixer; undo and stop |
+| Neither helps | the supply of the mixer (try G), ground, or inside the synthesizer |
 | Noise near the centre rises after C | edges too slow; go back to 47 ohm or remove R2 |
 
 Step A should not lower the 25 MHz birdies. Look for smaller 58 and 116 kHz sidebands instead.
@@ -73,7 +73,7 @@ Step A should not lower the 25 MHz birdies. Look for smaller 58 and 116 kHz side
 ## If B and C are not enough
 - **Separate VDD and VDDO of IC204.** A bead and a 0.1 uF capacitor for each pin. It means lifting 0.5 mm pitch pins or cutting tracks, so it is better suited to a new board revision. Both must still power up together.
 - **Lower the XA drive.** 680 ohm in series and 330 ohm to ground give about 1.1 V from 3.3 V, only in the branch to IC204; the CPU needs the full level. Follow with 10 nF in series. The clone must be shown to lock with this on all bands.
-- **Filter the mixer supply.** IC403 shares the 5 V rail with IC402 and both LM4562. Lift pin 16, feed it through 10 ohm, and add 0.1 uF plus 10 uF to ground. This targets noise on the mixer's switching thresholds.
+- **Filter the mixer supply.** IC403 shares the 5 V rail with IC402 and both op-amps. Lift pin 16, feed it through 10 ohm, and add 0.1 uF plus 10 uF to ground. This is modification G in [HARDWARE.md](HARDWARE.md). It ranks next to B: try it early, but not at the same time.
 
 I would not start with series resistors in CLK0 and CLK1: slower LO edges make the mixer more sensitive to noise.
 

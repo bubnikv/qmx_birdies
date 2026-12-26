@@ -95,7 +95,7 @@ What a receiver program needs around the suppressor. This is how the QMX module 
 
 ## What it cannot do
 
-- **Noise bands**, where the LO meets a clock jitter pedestal: shift the LO instead.
+- **Noise bands**, where a multiple of the LO meets a multiple of the audio clock: shift the LO instead.
 - **Dense combs near the LO** (lines a few Hz apart): shift the LO.
 - **Unlisted lines.** Weak lines of other origin remain, mostly below −110 dBFS.
 - **Strong stations on top of a birdie** can mislead the tuning, according to a simulation. Remedy planned: [SUPPRESSOR_PLAN.md](SUPPRESSOR_PLAN.md).
