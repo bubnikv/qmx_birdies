@@ -280,7 +280,7 @@ All five differences are 0.04 to 0.15 ppm, i.e. LO rounding.
 - **Clean fractions remove these sidebands** (`cleantest2.py`, 20 and 15m): predicted -114 to -117 dBFS, measured -113 to -118 with a leftover fraction, not visible (noise about -144) with b/c = k/256 at the same LO within 1.1 Hz. Birdies and noise floor unchanged at 16 settings (`cleangrid.py`). With the LO leakage as the only carrier the test is too weak: predicted level below the noise.
 - **`PL` range:** fw 1_04_007 ignores `PL` beyond about 500 Hz from the dial's LO (`plprobe2.py`).
 - **Noise bands:** noise rises where p x LO = k x MCLK. This explains 94 % of the noise-floor variation over six bands (clocks 0.3 to 1 % off: at most 28 %; 25, 24, 21, 28 MHz: 0.1 %). Strongest USB dials: 21.315 (k/p = 13/15, +8 to +11 dB), 14.242 (11/19, +6), 21.080 (6/7, +6), 14.058 (4/7, +4), 7.241 MHz (5/17, +4).
-- **Cause of the noise bands:** half width grows from 32 kHz (k = 4) to about 90 to 110 kHz (k = 11 to 18), the same for k = 13 on two bands. That speaks against data noise of fixed width. Clock jitter does not fit either: the noise relative to the carrier does not grow steadily with k, and later tests (26 December) speak against it. Volume zero changes nothing (0.00 +- 0.09 dB).
+- **Cause of the noise bands:** half width grows from 32 kHz (k = 4) to about 90 to 110 kHz (k = 11 to 18), the same for k = 13 on two bands. That speaks against data noise of fixed width. Clock jitter did not seem to fit either, because the noise relative to the carrier does not grow steadily with k. A better test on 27 December [found jitter after all](#noise-bands-the-clock-itself). Volume zero changes nothing (0.00 +- 0.09 dB).
 - **Both sides equally strong (OK1IAK):** 25 MHz lines differ by 3.3 dB median, MCLK lines by 10, supply lines by 32.
 - **Odd against even LO harmonics:** 25 MHz lines at p = 21 to 60 are about 10 dB *stronger* for even p in these sweeps (62 lines); no difference below p = 20.
 - **Unexplained reports:** at 7059.54 a -93 dBFS line of p = 149 (beyond the earlier search limit) passes; it moves 149 Hz per Hz of LO, so a few Hz of LO rounding decide whether it is audible. 18115.0 (650 Hz offset): p = 772, -115 dBFS, too weak to be sure it is the reported one. 7061.0: not found on this radio.
@@ -351,7 +351,50 @@ Half of the power lies within about 165 to 230 Hz. Whole numbers bring no consis
 Lines folded from beyond 24 kHz were calculated from the measured fall-off. The strongest is at or below -125 dBFS, and where one falls onto a real line it changes that by less than 1 dB in most cases. Folding does not explain level variations.
 
 ### Noise bands: two more tests
-The rise near multiples of MCLK does not behave like phase noise of a jittering clock: disturbances at both sides are not related as they would have to be. It does not follow the audio data either. The origin stays open. A clue from Roelof Bakker, PA0RDT, who [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
+Disturbances on both sides of a multiple of MCLK were not related as pure clock jitter would require, so we ruled jitter out. **That was wrong,** see the next section. The noise does not follow the audio data either. A clue from Roelof Bakker, PA0RDT, who [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
+
+<a id="noise-bands-the-clock-itself"></a>
+### Noise bands: the clock itself (27 December 2026)
+`experiments/clock_noise.py` and `experiments/clock_lines.py`, 172 recordings, dummy load, no dropouts, synthesizer registers read back and unchanged.
+
+**The clock path.** Hans Summers [gives](https://groups.io/g/QRPLabs/message/161858) 25 MHz / 17 · 117 / 7. The PLL compares at 1.4706 MHz, its oscillator runs at 172.06 MHz, and all dividers are whole numbers. At dial 21.080 MHz, 7 x LO meets the 6th multiple of MCLK, 147.479 MHz.
+
+**Two tests for jitter** (`data/clock_noise_relation.csv`)
+- *Mirrored:* jitter makes the noise above and below one multiple mirror images with opposite sign. Noise in amplitude has the same sign. A mixture of both therefore cancels, and the test shows too little.
+- *Same side:* jitter shifts all multiples together, in proportion to their number. The noise beside the 6th and beside the 18th multiple, received in the same recording, must then rise and fall together. Nothing cancels on one side.
+
+| Distance from the multiple | Mirrored, 6th | Same side, 6th and 18th |
+|---|---|---|
+| 2 to 5 kHz | 4 % | 59 % |
+| 5 to 8 | 13 % | 64 % |
+| 8 to 11 | 18 % | 77 % |
+| 11 to 14 | 27 % | 81 % |
+| 14 to 17.5 | 31 % | 83 % |
+| 17.5 to 21 | 33 % | 89 % |
+| 21 to 25 | out of reach | 95 % |
+
+Share of the extra noise. Control at a place shifted by 700 Hz: relation below 0.01, against 0.41 to 0.50 for the same-side test. Simulated noise without jitter gives 0 to 1 %. Simulated 40 % reads as about 27 % mirrored, 38 % with the 18th multiple and 57 % with the 12th. So the 18th is the one to trust, and the shares are good to roughly a tenth.
+
+Both tests together suggest jitter for about half of the extra noise close to the multiple and three quarters further out, plus a part in amplitude. Beside the 4th multiple (dial 14.058) the relation has a phase of about 130 degrees; neither pure jitter nor pure amplitude noise gives that. **Not explained.**
+
+**Shape** (`data/clock_noise_shape.csv`). Outside the PLL's loop bandwidth, noise of its oscillator must fall with the square of the distance. From 100 to 600 kHz both the 6th and the 13th multiple fit one figure: -79 to -83 dBc/Hz at 1 MHz from 172 MHz. The jitter needed is roughly 600 ps. ST states 90 ps for this clock under its own conditions, from which we estimate 200 to 510 ps here. The gap is open. ST also recommends 2 MHz at the PLL input to limit jitter; the QMX uses 1.47 MHz.
+
+**Lines beside the multiples** (`data/clock_lines.csv`): each looked for at two dials, away from other birdies.
+
+| Line beside MCLK multiples | Clearly seen | Growth with the number of the multiple | Timing shift, peak |
+|---|---|---|---|
+| 1.4706 MHz, the PLL's comparison frequency | 9 of 10 | 1.24 | 11 to 37 ps |
+| 116.343 kHz, supply converters | 11 of 12 | 1.35 | 9 to 28 ps, without the 4th |
+| 58.333 kHz timer | 9 of 12 | 1.15 | 21 to 37 ps |
+
+Growth 1 means a timing error, 0 an amplitude error. So supply and timer disturb mainly the *timing* of the audio clock. They are far too small to be the noise, but they show that a way into the clock exists. Not explained: the supply lines beside the 4th multiple are more than ten times too strong, and the upper 1.4706 MHz line is 6 to 10 dB stronger than the lower one.
+
+**What does not matter**
+- *CPU load by CAT:* about 1,000 queries per second change the noise by -0.012 +- 0.019 dB at 21.0816 MHz and by -0.001 +- 0.016 dB at 21.140. Other kinds of load were not tested.
+- *Supply voltage, backlight:* no change of the noise at 14.062 MHz above 0.2 dB.
+- *Warm-up:* within 0.4 dB over 96 minutes at 21.315 MHz.
+
+**Limits.** From outside, the PLL cannot be told from its supply or from the output stage behind it. That needs [other settings or a probe](HANDOFF.md#job7).
 
 ### Strength rule of Anders Helmersson, SM5KAE
 [The rule](https://groups.io/g/QRPLabs/message/161760): for LO = 25 MHz·q/p the strength falls as 1/p and 1/q, odd denominators 6 dB stronger. Fit to our 250 irreducible fractions: for p above 60 the level follows p^-0.86·q^-0.96 with a scatter of 5 dB, close to the rule. For p up to 60 the maximum near 400 MHz hides it. Even p are 3 to 7 dB *stronger* here, the opposite of that result.
@@ -400,7 +443,9 @@ Prediction, written before the test: the 25 MHz birdies stay the same within 1 d
 | ADC folding multiplies the birdies | Vojtech Bubnik, OK1IAK | shape across the window, 1,619 recordings | **not the main path**; weak spot near 96 kHz is real |
 | Supply lines come from the converters | many | exact frequency, one side only | **confirmed** |
 | Supply lines enter at the antenna socket | | short and open | **refuted** |
-| Raised noise belongs to the audio clock | Reiner, DL8LRZ; Roelof Bakker, PA0RDT; AB1WX | noise floor on six bands | **confirmed**; how it arises is open |
+| Raised noise belongs to the audio clock | Reiner, DL8LRZ; Roelof Bakker, PA0RDT; AB1WX | noise floor on six bands | **confirmed** |
+| The audio clock's jitter makes the noise bands | OK1IAK; this project | same noise beside the 6th and 18th multiple | **mostly confirmed**; whether the PLL, its supply or the output stage jitters is open |
+| The 58.333 kHz line is half the supply frequency | Tony, AC9QY | exact frequencies | **not supported**: the supply runs at 116.343 kHz, not 116.667. Two timers with one source, the CPU clock |
 | Whole-number PLL lowers the centre noise | OK1IAK | 130 settings | **not confirmed** |
 | VCO just above 600 MHz is a good choice | question by Hans Summers, G0UPL | 1,072 settings | slightly worse than 700 to 900 MHz |
 | Level grows like a timing error of the LO | this project | slope 19 dB per decade | slope fits, but a timing error needs a carrier: about 450 ps of wobble even with -40 dBm of LO leakage. **Unlikely alone** |
@@ -408,7 +453,7 @@ Prediction, written before the test: the 25 MHz birdies stay the same within 1 d
 | 25 MHz enters through the shared supply of gate and synthesizer | this project, from the schematic | needs modification B | **open** |
 | A cleaner or lower supply voltage weakens the strong birdies | this project's question | 12 V, 9 V power bank, 12 V | **refuted**; only supply lines change |
 | The backlight makes the 58.333 kHz lines | this project | backlight off | **refuted** |
-| USB traffic makes birdies | | 20 queries per second | **no effect**; rewriting the PLL registers raises the noise |
+| USB traffic makes birdies | | 20 queries per second | **no effect**, also with 1,000 per second on the noise bands; rewriting the PLL registers raises the noise |
 
 ## Limits
 One radio, one firmware, dummy load. The effect of the divider on the mirror image was not measurable on 20, 17 and 15m. Birdie amplitude and phase depend on the antenna impedance; no real antenna was measured. The synthesizer's second PLL cannot be read by CAT: a fixed frequency would have shown in the blind search, a drifting one at p above 21 would not. USB 12/48 MHz not separable from the 168 MHz CPU clock. The schematic is a third-party redraw of Rev 1.
@@ -422,6 +467,7 @@ One radio, one firmware, dummy load. The effect of the divider on the mirror ima
 - We first credited N6HAN for the formula. Anders Helmersson, SM5KAE, published it five months earlier.
 - "The synthesizer is not a cause" was too strong. Its dividers are not; the chip's output stage remains a possible entry point for 25 MHz.
 - We reported that birdies settle within 4 to 6 minutes after power-on. That holds for the levels to about 0.4 dB; on 17m the phases need much longer.
+- We ruled out clock jitter as cause of the noise bands. The test we used cancels when noise in timing and in amplitude are mixed. A second test shows that jitter is the larger part.
 - The predicted order "odd denominators stronger" was not found; see the strength rule.
 
 ## Files

@@ -129,6 +129,7 @@ The PC expects the LO at dial − 12 kHz, so the firmware should not shift it un
 
 - **Calculate the synthesizer fraction in integers.** The LO is off by up to a few Hz today, which looks like single-precision rounding. Multiplied by p = 150 that moves weak birdies by several hundred Hz. The reference code allows only ±0.5 Hz, so it needs the *real* LO.
 - **Synthesizer sidebands** ([PA3FWM](https://www.pa3fwm.nl/technotes/tn42b-si5351-analysis.html)): if 256·b/c lies within 0.02 of a whole number but is not one, round b/c to that k/256. This moves the LO by at most 70 Hz on 15 m; correct it in the digital mixer.
+<a id="audio-pll"></a>
 - **Noise bands**, where p·LO meets a harmonic of the I2S clock (strongest near 21.315 MHz, +8 to +11 dB): too wide for a small shift of the LO. Another setting of the audio PLL moves them. Calculated, untested; it is also open whether USB audio tolerates the changed rate:
 
 | PLLI2S M / N / R | Sample rate against today | Noise band at 21.315 MHz moves by |
@@ -141,10 +142,21 @@ The PC expects the LO at dial − 12 kHz, so the firmware should not shift it un
 
 The band is about 100 kHz / p wide on each side, so on 15 m (p = 15) a move of 7 kHz is about one half width.
 
+- **A quieter audio clock.** The noise bands are mostly [jitter of MCLK](REPORT.md#noise-bands-the-clock-itself), and the audio PLL is the likely source. Three settings to try, one at a time. All are calculated and **untested**; whether they help is the question:
+
+| Setting | PLL input | PLL oscillator | MCLK against today |
+|---|---|---|---|
+| today: 17 / 117 / 7 | 1.471 MHz | 172 MHz | |
+| 17 / 234 / 7, then MCO2 divided by 2 | 1.471 MHz | 344 MHz | the same |
+| 13 / 179 / 7, then MCO2 divided by 2 | 1.923 MHz | 344 MHz | +329 ppm |
+| output speed of the MCLK pin *medium* | | | the same |
+
+ST recommends 2 MHz at the PLL input to limit jitter. In the second and third row the I2S clock from the same PLL doubles as well, so its own divider must be doubled too. That MCLK leaves the CPU at PC9 through MCO2 is concluded from the pin and from the ratio of 512 to the sample rate. *Test:* noise at dial 21.080 against 21.140 MHz with a dummy load, today +6 dB.
+
 ## What was assumed
 
 - The internal structure of the firmware is not known to me. That the digital mixer can take an offset, and that the two 116 kHz converters share one timer, are assumptions.
-- One radio, one firmware version, dummy load. Bands 60 to 15 m were measured. The formula also fits one published 10 m recording; other bands are untested.
+- One radio, one firmware version, dummy load. Bands 60 to 15 m were measured. The formula also fits one published 10 m recording and the [noise band](https://groups.io/g/QRPLabs/message/161842) that Anders Helmersson, SM5KAE, found near 28.104 MHz in CW; other bands are untested.
 - The levels and dividers were measured with IQ mode on.
 - The shift was tested by tuning the unmodified radio, not with changed firmware. The supply change could not be tested, because CAT offers no access to it.
 

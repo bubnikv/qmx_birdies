@@ -1,6 +1,6 @@
 # Credits and sources
 
-Much of what this project measures was first noticed, explained or suggested by others, mostly in the [QRP Labs group](https://groups.io/g/QRPLabs). Each message linked here was opened and checked on 26 December 2026. If someone is missing or credited wrongly, please open an issue.
+Much of what this project measures was first noticed, explained or suggested by others, mostly in the [QRP Labs group](https://groups.io/g/QRPLabs). Each message linked here was opened and checked on 26 or 27 December 2026. If someone is missing or credited wrongly, please open an issue.
 
 ## Ideas and explanations
 
@@ -13,12 +13,13 @@ Oldest first. The date is that of the message.
 | 8 Aug 2025 | Anders Helmersson, SM5KAE | **the birdie formula**: n x crystal - d x VFO, and that the IF has to move to avoid them | [message](https://groups.io/g/QRPLabs/message/151026) | confirmed; it is the basis of our model |
 | 2 Sep 2025 | Anders Helmersson, SM5KAE | **the clean-LO method**, with code: VFO on a simple fraction of 25 MHz, IF corrected; also names the ADC clock as second source, and suggests one common clock for VFO and ADC | [message](https://groups.io/g/QRPLabs/message/152830) | works; our strongest software remedy beside the suppressor. Common clock not tried |
 | 9 Jan 2026 | Reiner, DL8LRZ | raised noise near 3524, 7034, 14055, 21087 and 28110 kHz | [message](https://groups.io/g/QRPLabs/message/160464) | confirmed where our radio can receive |
-| 20 Jan 2026 | Roelof Bakker, PA0RDT | confirms this noise, sees it also at the antenna socket, below the receive frequency | [message](https://groups.io/g/QRPLabs/message/161338) | not measured by us; a clue to how it arises. Open [job 7](HANDOFF.md#job7) |
+| 20 Jan 2026 | Roelof Bakker, PA0RDT | confirms this noise, sees it also at the antenna socket, below the receive frequency | [message](https://groups.io/g/QRPLabs/message/161338) | not measured by us; a clue to how it arises. Open [job 7](HANDOFF.md#job7). His question on 26 December 2026 about 21.074 MHz led to the [jitter measurements](REPORT.md#noise-bands-the-clock-itself) |
 | 22 Jan 2026 | Anders Helmersson, SM5KAE | maps of the I/Q spectrum against the dial; traces lines to the 25 MHz crystal and noise bands to the audio clock | [message](https://groups.io/g/QRPLabs/message/161423) | confirmed |
 | 25 Jan 2026 | Zhenxing Han, N6HAN | finds the formula independently, with worked examples, and proposes a nearby clean LO with a digital shift | [message](https://groups.io/g/QRPLabs/message/161605) | confirmed; most sources left open there are identified |
 | 26 Jan 2026 | Vojtech Bubnik, OK1IAK | aliasing in the ADC as cause of the many birdies; asks for an adjustable supply frequency | [message](https://groups.io/g/QRPLabs/message/161656) | aliasing is not the main path; a weak spot near twice the sampling rate does exist (-65 dB) |
-| 27 Jan 2026 | Ryuji Suzuki, AB1WX | explains the raised noise by the audio clock (MCLK) and its data on an LO harmonic; suggests small series resistors in the clock and data lines | [message](https://groups.io/g/QRPLabs/message/161776) | clock relation confirmed; how the noise arises is open; resistors not tried |
+| 27 Jan 2026 | Ryuji Suzuki, AB1WX | explains the raised noise by the audio clock (MCLK) and its data on an LO harmonic; suggests small series resistors in the clock and data lines | [message](https://groups.io/g/QRPLabs/message/161776) | clock relation confirmed; the noise is mostly jitter of that clock; resistors not tried |
 | 27 Jan 2026 | Anders Helmersson, SM5KAE | scan of about 10000 fractions: strength falls as 1/numerator and 1/denominator, odd ones about 6 dB stronger | [message](https://groups.io/g/QRPLabs/message/161760) | the fall with 1/p and 1/q is confirmed for p above 60; below, a maximum near 400 MHz hides it. Odd ones stronger: not seen, here even p are stronger |
+| 28 Jan 2026 | Anders Helmersson, SM5KAE | measures the noise band on 10 m, about +10 dB near 28.104 MHz in CW, and derives MCLK = 25 MHz x 117/119 | [message](https://groups.io/g/QRPLabs/message/161842) | our formula gives 28.1039 MHz; our radio has no 10 m |
 | 28 Jan 2026 | Hans Summers, G0UPL | publishes the clock plan and the output dividers, and asks whether a VCO near 600 MHz is a good choice | [message](https://groups.io/g/QRPLabs/message/161858) | clock plan confirmed. VCO near 600 MHz is slightly worse than 700 to 900 MHz; [details](FIRMWARE_PROPOSAL.md#output-divider) |
 | 29 Jan 2026 | Ryuji Suzuki, AB1WX | synthesizer spurs from the PLL fraction, and how to choose settings that avoid them | [message](https://groups.io/g/QRPLabs/message/161902) | not seen as a main source of birdies |
 | 29 Jan 2026 | Ryuji Suzuki, AB1WX | asks for a command to read and set the synthesizer values, which became `PL` | [message](https://groups.io/g/QRPLabs/message/161954) | used in all our divider tests |
@@ -35,6 +36,7 @@ Oldest first. The date is that of the message.
 | 21 Sep 2026 | Hans Summers, G0UPL | avoidance of supply and synthesizer birdies is on the to-do list | [message](https://groups.io/g/QRPLabs/message/179853) | our firmware proposal is meant as help for this |
 | 17 Oct 2026 | Dan, KE9ELM | simulation of the QMX+ low-pass and input filters, also together in receive | [group files](https://groups.io/g/QRPLabs/files/LPF_Thoughts_doc_17Oct2026.pdf), [message](https://groups.io/g/QRPLabs/message/180854) | its part values are the basis of our filter estimate |
 | 22 Sep and 20 Nov 2026 | Stan Dye, KC7XE | birdies move many times faster than the dial; 20 to 30 Hz of RIT removes most of them | [September](https://groups.io/g/QRPLabs/message/179906), [November](https://groups.io/g/QRPLabs/message/183176) | explained by the formula |
+| 26 Dec 2026 | Tony, AC9QY | suspects that the 58.333 kHz line is half the supply frequency | [message](https://groups.io/g/QRPLabs/message/185195) | the supply runs at 116.343 kHz, so it is not; both come from the CPU clock and both disturb the audio clock |
 
 The technical notes of PA3FWM are listed under the day they were mentioned in the [group](https://groups.io/g/QRPLabs/message/165590); their own date was not checked.
 

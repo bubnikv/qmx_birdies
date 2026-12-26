@@ -10,7 +10,7 @@ This round of measurements ended on 26 December 2026. It used one radio, a dummy
 | [4. Filter the supply lines](#job4) | soldering iron | an evening | do they go away? |
 | [5. Listen with an antenna](#job5) | antenna | 1 h | which birdies matter on the air? |
 | [6. Signal generator](#job6) | clean generator, attenuator | 1 h | how strong are image, copies and folding? |
-| [7. Audio clock noise](#job7) | spectrum analyser | 2 h | where do the noise bands come from? |
+| [7. Audio clock noise](#job7) | SDR or spectrum analyser and a small loop; or a soldering iron; or the firmware source | 1 to 2 h | what makes the audio clock noisy? |
 | [8. Small things](#job8) | ferrite, other USB port | 10 min | source of the weak fixed tones |
 | [9. Firmware](#job9) | the firmware source | | avoid birdies in the radio itself |
 | [10. Suppressor](#job10) | C++ | | make it ready for strong stations |
@@ -155,16 +155,28 @@ Record the IQ stream, read `PL;` at every point, repeat each point with the gene
 
 <a id="job7"></a>
 ## 7. Audio clock noise
-**Aim.** Near 21.315, 14.242 and 21.080 MHz the noise rises by up to 11 dB. It appears where p·LO meets a multiple of MCLK. Why?
+**Aim.** Near 21.315, 14.242 and 21.080 MHz the noise rises by up to 11 dB. It appears where p·LO meets a multiple of MCLK. On 10 m the place is 28.103 MHz in USB. Our measurements say that it is mostly jitter of the audio clock. **What makes the clock jitter?**
 
-**Known.** It explains 94 % of the changes of our noise floor. Volume zero changes nothing. Neither plain clock jitter nor the audio data fit our tests. Roelof Bakker, PA0RDT, [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
+**Known.** It explains 94 % of the changes of our noise floor. Volume zero, CAT traffic, supply voltage and backlight change nothing. The supply converters and the 58.333 kHz timer do shift the clock's timing a little ([measurement](REPORT.md#noise-bands-the-clock-itself)). Roelof Bakker, PA0RDT, [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
 
-**Steps.** With a spectrum analyser and a 1 pF probe: spectrum around the 13th to 18th multiple of MCLK (320 to 442 MHz), at the CPU, at the ADC and at the mixer. Then F, 47 Ω in MCLK, if you can cut the track.
+Four tests, each on its own. All numbers are predictions, not measurements.
+
+**A. Look at the clock itself.** Put a small loop close to the MCLK track at the CPU (pin PC9) without touching it, and show 24.580 and 25.000 MHz in one spectrum. *If the clock jitters as we think,* 24.580 MHz stands on a pedestal about 46 to 48 dB below it in 300 Hz bandwidth, which falls to half at 50 to 60 kHz, and 25 MHz is much cleaner. The clock must stand at least 55 dB above the noise of the pickup, or the pedestal stays hidden. *If there is no pedestal,* our explanation is wrong.
+
+**B. Other PLL settings** (firmware): [table](FIRMWARE_PROPOSAL.md#audio-pll). If the noise falls, it is the PLL.
+
+**C. Slower edge on the MCLK pin** (firmware): set the output speed of the pin to *medium*. If the noise changes, the output stage takes part.
+
+**D. Better filtering of the PLL's supply** (builder): one capacitor, [modification L](HARDWARE.md#mod-l). Measure the noise at 21.080 and at 21.140 MHz before and after. Ryuji Suzuki, AB1WX, [improved the filtering](https://groups.io/g/QRPLabs/message/160237) of the CPU and ADC supplies and [no longer hears these noises](https://groups.io/g/QRPLabs/message/161776), but there is no measurement before and after.
+
+Then F, 47 Ω in MCLK, if you can cut the track.
+
+`python src/experiments/clock_noise.py rec`, then `eval`, repeats our measurement on your radio in about five minutes, and `clock_lines.py` the lines beside the clock. The addresses in `src/qmx.py` must fit your PC. *Run them in a copy of the folder:* they overwrite the tables.
 
 <a id="job8"></a>
 ## 8. Small things
 - **Ferrite on the USB cable,** another port, a laptop on battery: do the tones 1000 and 2000 Hz from the LO change? Very weak (−106 dBFS): record 30 s or more.
-- **What runs at 58.333 kHz (168 MHz/2880)?** The backlight is not the source ([test](REPORT.md#backlight-and-supply)). Somebody who knows the firmware may simply know.
+- **What runs at 58.333 kHz (168 MHz/2880)?** The backlight is not the source ([test](REPORT.md#backlight-and-supply)). It is not half the supply frequency either: that is 116.343 kHz, and half of it 58.172. It also shifts the timing of the audio clock by 21 to 37 ps. Somebody who knows the firmware may simply know.
 
 <a id="job9"></a>
 ## 9. Firmware

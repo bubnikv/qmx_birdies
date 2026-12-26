@@ -109,8 +109,9 @@ The dial alone is not accurate enough for this: the firmware's LO differs from "
 
 ### 3.2 Audio clocks: lines up to −80 dBFS, and noise bands
 - **Lines** where p·LO meets a multiple of MCLK, strongest near 14.242 and 14.057 MHz. Weaker ones (up to −88) where 25 MHz mixes with the 6.145 MHz modulator clock.
-- **Noise bands:** near the same meeting points the *noise* rises over 30 to 110 kHz: at 21.315 MHz by 8 to 11 dB, 14.242 (+6), 21.080 (+6), 14.058 (+4), 7.241 (+4). This explains 94 % of the changes of the noise floor. Reiner, DL8LRZ, and Roelof Bakker, PA0RDT, reported it; Suzuki tied it to the audio clock. How the noise arises is **open**: tests today speak against plain clock jitter and against the audio data as cause.
-- **Remedies:** other LO; the suppressor removes the lines, not the noise; hardware modification F.
+- **Noise bands:** near the same meeting points the *noise* rises over 30 to 110 kHz: at 21.315 MHz by 8 to 11 dB, 14.242 (+6), 21.080 (+6), 14.058 (+4), 7.241 (+4). This explains 94 % of the changes of the noise floor. Reiner, DL8LRZ, and Roelof Bakker, PA0RDT, reported it; Suzuki tied it to the audio clock. On 10 m, which our radio lacks, Anders Helmersson, SM5KAE, [measured](https://groups.io/g/QRPLabs/message/161842) about +10 dB near 28.104 MHz in CW; the formula gives 28.1039.
+- **Where the noise comes from:** mostly from *jitter* of the audio clock, small random errors in the timing of its edges. The noise beside the 6th multiple of MCLK and the noise beside its 18th rise and fall together, as only a common cause can make them. The share is about 60 % close to the multiple and 80 to 95 % from 11 to 25 kHz beside it. The CPU's audio PLL is the **likely** source. Noise on its supply, or in the output stage behind it, would look the same from outside. A smaller part behaves like a change of strength and is not explained. [Measurement](REPORT.md#noise-bands-the-clock-itself), [tests that would decide it](HANDOFF.md#job7).
+- **Remedies:** other LO; the suppressor removes the lines, not the noise; other settings of the audio PLL ([untested](FIRMWARE_PROPOSAL.md#audio-pll)); hardware modifications L and F.
 
 <a id="src-supply"></a>
 
@@ -260,7 +261,7 @@ The two remedies complement each other. The LO choice handles noise bands and de
 ## 9. What we do not know
 
 1. **By which path 25 MHz gets in.** Decides which hardware change is worth making.
-2. **What makes the noise bands** near multiples of the audio clock.
+2. **What makes the audio clock jitter,** and with it the noise bands: the CPU's audio PLL itself, its supply, or the output stage behind it.
 3. **How much matters on the air.** Band noise hides many birdies: by calculation about 3 lines per 40 m window stay visible at a quiet rural site, about 1 in a residential area. An antenna also changes levels and phases.
 4. **Whether other QMX behave the same.** The bad dials follow from the clocks and should be the same for every radio with this frequency plan. The levels may differ.
 5. **Strong stations:** mirror image, copies beside a station, overload. Estimates in [STRONG_SIGNALS.md](STRONG_SIGNALS.md).
@@ -293,6 +294,7 @@ You can help with each of them: [HANDOFF.md](HANDOFF.md).
 | **Harmonic, multiple** | 2, 3, 4 … times a frequency |
 | **I, Q** | the two outputs of the mixer; together they tell signals above the LO from those below |
 | **Image** | weak mirror copy of a signal on the other side of the LO |
+| **Jitter** | small random errors in the timing of a clock's edges; they spread noise around every multiple of the clock |
 | **LO** | local oscillator: the frequency at which the mixer switches, 12 kHz below the dial |
 | **MCLK** | master clock of the audio converters |
 | **N** | divider at the synthesizer's output: LO = VCO/N |
