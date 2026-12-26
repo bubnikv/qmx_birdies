@@ -56,6 +56,9 @@ Made by `src/experiments/export.py` from recordings; figures by `src/figures.py`
 | `centre_noise.csv` | noise density at 3 Hz to 1 kHz from the LO, power within 3 kHz. `setting`: `int` whole-number PLL, `frac` same LO with a fractional PLL, `off` 300 Hz beside, `near` 1.7 Hz beside, `typ` ordinary dials | [noise in the centre](../docs/BIRDIES.md#7-the-noise-in-the-centre) |
 | `slow_motion.csv` | I and Q against the time between LO edge and 25 MHz edge | [the disturbance itself](../docs/BIRDIES.md#4-where-are-the-bad-spots-and-why-are-the-high-bands-worse) |
 | `warmup_and_stability.csv` | one comb in one recording, compared with the last one | [warm-up](../docs/REPORT.md#cold-start-and-stability) |
+| `supply_and_backlight.csv` | one line in five states: 12 V twice, backlight off, 9 V power bank, 12 V again | [backlight and supply](../docs/REPORT.md#backlight-and-supply) |
+
+`check_supply_9v.json` and `check_supply_12v.json` are the results of `src/qmx_birdie_check.py` on the two supplies.
 
 ## `samples/`: recordings to try without a radio
 24 bit WAV, left = I, right = Q, true rate 48007.484 Hz (the header says 48000), dummy load. `index.csv` holds the dial and the synthesizer registers. Explain one with `python src/explain.py data/samples/<file>`.

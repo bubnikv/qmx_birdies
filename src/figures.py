@@ -1,5 +1,5 @@
 """Explanatory figures of the documents, from data/*.csv only (except 'examples', which needs data/work/examples.npz).
-  python src/figures.py path birth rise divider slow drift vco image centre examples      -> docs/fig/*.png"""
+  python src/figures.py path birth rise divider slow drift vco image centre supply examples      -> docs/fig/*.png"""
 import csv, sys, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 BL,OR,INK,MUT,GR="#257de0","#f47230","#191919","#666666","#e7e7e7"
@@ -106,5 +106,13 @@ def examples(fn="data/work/examples.npz",out="examples"):
     for g in ax[1]: g.set_xlabel("distance from the LO, kHz")
     for g in ax[:,0]: g.set_ylabel("level, dBFS")
     clean(*ax.flat); save(fig,out,"Two dials with a dummy load: birdies as they are, avoided, and subtracted")
+def supply():
+    """change of each line with the backlight off, on 9 V, and back on 12 V"""
+    R=list(csv.DictReader(open("data/supply_and_backlight.csv"))); fig,ax=plt.subplots(1,3,figsize=(12,4.6),constrained_layout=True,sharey=True,gridspec_kw={"width_ratios":(6,5,8)})
+    for g,(fam,ti) in zip(ax,(("T","25 MHz family"),("S","Supply lines, 116 kHz multiples"),("U","58.333 kHz lines"))):
+        L=[r for r in R if r["family"]==fam]; ref=[(float(r["12V_a_dBFS"])+float(r["12V_b_dBFS"]))/2 for r in L]; x=np.arange(len(L))
+        for k,c,m,la,dx in (("12V_again","#999999","s","back on 12 V",-.2),("backlight_off",BL,"o","backlight off",0),("9V",OR,"D","9 V power bank",.2)): g.plot(x+dx,[float(r[k+"_dBFS"])-a for r,a in zip(L,ref)],m,color=c,ms=7,mec="white",label=la)
+        g.axhspan(-1,1,color="#e7e7e7",alpha=.6,lw=0,zorder=0); g.set_xticks(x,["%s\n%s"%(("%.0f"%float(r["source_MHz"])) if fam=="T" else "%.2f"%float(r["source_MHz"]),"%+.0f k"%(float(r["tone_Hz"])/1e3)) if fam=="T" else "%.2f"%float(r["source_MHz"]) for r in L],fontsize=8.5,rotation=0 if fam=="T" else 45); g.set_title(ti); g.set_xlabel("frequency of the source, MHz")
+    ax[0].set_ylabel("change against 12 V, dB"); ax[0].legend(loc="lower left",frameon=False); clean(*ax.flat); save(fig,"supply_and_backlight","Supply and backlight change the supply lines, not the strong birdies")
 if __name__=="__main__":
     for n in sys.argv[1:]: globals()[n]()

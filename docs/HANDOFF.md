@@ -158,7 +158,7 @@ Record the IQ stream, read `PL;` at every point, repeat each point with the gene
 <a id="job8"></a>
 ## 8. Small things
 - **Ferrite on the USB cable,** another port, a laptop on battery: do the tones 1000 and 2000 Hz from the LO change? Very weak (−106 dBFS): record 30 s or more.
-- **Backlight and supply voltage:** state and prediction in [REPORT.md](REPORT.md#backlight-and-supply).
+- **What runs at 58.333 kHz (168 MHz/2880)?** The backlight is not the source ([test](REPORT.md#backlight-and-supply)). Somebody who knows the firmware may simply know.
 
 <a id="job9"></a>
 ## 9. Firmware

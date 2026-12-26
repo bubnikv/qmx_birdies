@@ -27,7 +27,7 @@ Even 10 dB less from a modification would leave the strongest birdie near −72 
 | [Audio clock lines](BIRDIES.md#src-audio) | −80 | 14.242, 14.057 | not located | F; for the mixtures with 25 MHz also B, C |
 | [Audio noise bands](BIRDIES.md#src-audio) | +11 dB of noise | 21.315, 14.242, 21.080 | not known | F, uncertain |
 | [Supply lines](BIRDIES.md#src-supply) | −90 | 5.2355, 7.0970, 7.2133, 10.1219 | mixer input | firmware; **E, D**, or J |
-| 58.333 kHz lines | −100 | multiples of 58.333 kHz | mixer input; source unknown | find the source first |
+| 58.333 kHz lines | −100 | multiples of 58.333 kHz | mixer input; source unknown, not the backlight | find the source first |
 | [Fixed tones](BIRDIES.md#src-fixed) at 1000 and 2000 Hz | −106 | any | USB | K |
 | Fixed tones at 1500 Hz | about −106 | any | audio blocks of the firmware | none |
 | [Noise in the centre](BIRDIES.md#7-the-noise-in-the-centre) | | panadapter only | supply noise in the synthesizer? | I, A |
@@ -110,6 +110,7 @@ The Elecraft KX2 is a similar receiver with the same synthesizer. Vojtech Bubnik
 Also: separate supply filters for VDD and VDDO of the synthesizer, and one common clock for synthesizer and ADC, as [suggested by Anders Helmersson, SM5KAE](https://groups.io/g/QRPLabs/message/152830).
 
 ## Not recommended
+- **A cleaner external supply, or 9 V instead of 12 V, against the strong birdies:** measured, no change ([test](REPORT.md#backlight-and-supply)).
 - **Resistors in CLK0 and CLK1:** slower edges make the mixer more sensitive to noise.
 - **Spreading the supply frequency:** turns lines into raised noise.
 - **H, larger C426 and C427:** aimed at folding in the ADC, which is not the main path of the birdies.

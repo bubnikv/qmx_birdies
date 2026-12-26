@@ -94,7 +94,7 @@ The dial alone is not accurate enough for this: the firmware's LO differs from "
 | Audio master clock (MCLK) | 24.579832 MHz = 25·117/119 | PLL in the CPU |
 | ADC and DAC modulator | 6.144958 MHz = MCLK/4 | from MCLK |
 | Supply switching | 116.343490 kHz = 168 MHz/1444 | timer in the CPU |
-| Timer, purpose unknown | 58.333 kHz = 168 MHz/2880 | timer in the CPU |
+| Timer, purpose unknown (not the backlight) | 58.333 kHz = 168 MHz/2880 | timer in the CPU |
 
 **How they were identified.** 2,900 recordings were searched for lines without assuming any clock, except that the two known 25 MHz families were removed first. Of 975 strong sources 97 % matched one of these clocks. Random frequencies matched in 0.03 % of the cases. The synthesizer's own oscillator, the CPU's internal RC oscillators and the display left no trace of their own.
 
@@ -117,6 +117,7 @@ The dial alone is not accurate enough for this: the firmware's LO differs from "
 ### 3.3 Switching supplies: about −90 dBFS
 - **Signature:** one side only, like a real station, at fixed radio frequencies: 5.2355, 5.3518, 7.0970, 7.2133, 10.1219 MHz and more.
 - **Why one side:** they enter at the mixer *input* and are received like a station.
+- **Does another power supply help?** No. On 9 V from a power bank instead of 12 V, the lines keep their frequencies, and single ones change by −8 to +3 dB. They come from the radio's own converters.
 - **Remedies:** the LO does not help. A change of the supply frequency by at most 0.5 % would move them out of the window. QRP Labs designed the supply for that; Hans Summers wrote in February 2024 that the code [was not enabled yet](https://groups.io/g/QRPLabs/message/117583), and that avoidance is [on the to-do list](https://groups.io/g/QRPLabs/message/179853). Suppressor; hardware modifications D, E, J.
 
 <a id="src-fixed"></a>
@@ -165,7 +166,7 @@ It rings with a period of about 2.4 ns on 40 m, which is about 400 MHz. That fit
 
 ## 5. What is it *not*?
 
-Four explanations were tested because they are plausible and were discussed in the group.
+Five explanations were tested because they are plausible and were discussed in the group.
 
 ### 5.1 Not the fractional dividers of the synthesizer
 **Test:** produce the *same* LO with many different divider settings. If the dividers made the birdies, these would change.
@@ -193,6 +194,13 @@ With the socket shorted, and with it open, the birdies stay. Their levels change
 
 ### 5.4 Not the USB traffic
 Twenty CAT queries per second changed nothing. *Rewriting* the synthesizer registers does raise the noise by 8 to 26 dB, so software should send `PL` only when something changes.
+
+### 5.5 Not the power supply or the backlight
+On 9 V from a power bank instead of a 12 V switching supply, 120 birdies of the 25 MHz family changed by 0.0 dB in the median. Switching the backlight off changed nothing on them either.
+
+![Supply and backlight](fig/supply_and_backlight.png)
+
+Grey area: normal scatter of weak lines. Only the lines of the radio's own converters react (middle). Details: [REPORT.md](REPORT.md#backlight-and-supply).
 
 *How sure:* **measured.**
 

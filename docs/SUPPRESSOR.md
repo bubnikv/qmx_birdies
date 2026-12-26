@@ -81,7 +81,11 @@ What a receiver program needs around the suppressor. This is how the QMX module 
 **Shifting the LO as well** (not built into SDRIAK yet):
 
 - Move only when the present LO is predicted to be bad. In 328 tests, 40 of 52 bad centres improved by more than 3 dB and none got worse by that much; of 276 good ones, 26 got worse.
+- **Which LO:** calculate the birdie power for every dial within the limit, in 10 Hz steps (`cost()` in `src/gridopt.py`). Take the lowest; among those within 1 dB of it, the smallest shift.
+- **When to stay:** keep the present LO while it is within the limit and within 3 dB of the best one. Otherwise the radio would jump back and forth.
 - Keep the station at the same displayed frequency, and do not retune while the user drags the dial: each retune interrupts the audio.
+- Do not shift when the radio's own VFO is used to transmit or was turned by hand.
+- Offer a larger move to a clean LO (`birdies.py plan`) only if it is predicted to gain more than 3 dB: of 62 dials 41 improved, 18 stayed equal, 3 got worse.
 - `PL` is accepted only within about 500 Hz of the dial's own LO. Tune the dial first.
 - **Trap:** after `PL` with another output divider N, normal tuning in the same band keeps that N, and the radio sits on a wrong LO while `PL;` reports the expected one. Send `PL` with the original N first, or change band.
 - Check the transmit frequency into a dummy load before offering this for transceive use. We never transmitted.

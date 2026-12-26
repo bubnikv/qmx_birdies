@@ -1,4 +1,4 @@
-"""Compare states of the radio (backlight bright or dim, supply A or B): the same 17 settings in each state, dummy load, receive only.
+"""Compare states of the radio (backlight bright or dim, supply A or B): the same 20 settings in each state, dummy load, receive only.
   python src/experiments/states.py rec bright1        about 3 minutes, writes data/work/state_bright1.npz
   python src/experiments/states.py cmp bright1 dim bright2     level of each line in each state, dB over the noise and change against the first
 Lines: U = multiples of 58.333 kHz (source unknown), S = supply converters, T = 25 MHz harmonics."""

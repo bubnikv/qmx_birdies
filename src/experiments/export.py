@@ -1,5 +1,5 @@
 """Turn the recordings of 26 December 2026 in data/work/ into the small tables data/*.csv that src/figures.py and the documents use.
-  python src/experiments/export.py vco | image | centre | scope | divider | drift | samples"""
+  python src/experiments/export.py vco | image | centre | scope | divider | drift | samples | states"""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # shared modules in src/
 import csv, re, numpy as np
 from model import FS, REF
@@ -73,5 +73,16 @@ def samples(fn="data/work/examples.npz",out="data/samples"):
         with wave.open(f"{out}/{k}.wav","wb") as w: w.setnchannels(2); w.setsampwidth(3); w.setframerate(48000); w.writeframes(b)
         r=d["reg"][i]; rows.append([k+".wav",int(d["dial"][i]),*(int(x) for x in r[1:]),"%.4f"%r[0],what])
     with open(out+"/index.csv","w",newline="") as f: w=csv.writer(f); w.writerow(["file","dial","N","a","b","c","LO_Hz","content"]); w.writerows(rows)
+def states(names=("asis1","asis2","dim","batt","back12"),heads=("12V_a","12V_b","backlight_off","9V","12V_again")):
+    """level of each line in each state of supply and backlight"""
+    from states import jobs,level,lines,U,S,REF
+    J=jobs(); D=[np.load(f"data/work/state_{n}.npz") for n in names]
+    with open("data/supply_and_backlight.csv","w",newline="") as f:
+        w=csv.writer(f); w.writerow(["family","source_MHz","tone_Hz"]+[h+"_dBFS" for h in heads]+["noise_dBFS"])
+        for i,j in enumerate(J):
+            for side in (0,1):
+                R=[level(d["iq"][i],lines(j,d["lo"][i])[side]) for d in D]
+                if min(p-n for p,n in R[:2])<12: continue
+                w.writerow([j[0],"%.4f"%(j[1]*{"U":U,"S":S,"T":REF}[j[0]]/1e6),"%.0f"%lines(j,D[0]["lo"][i])[side]]+["%.1f"%p for p,n in R]+["%.1f"%np.median([n for p,n in R])])
 if __name__=="__main__":
     for a in sys.argv[1:]: globals()[a]()

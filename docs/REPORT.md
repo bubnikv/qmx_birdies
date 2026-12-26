@@ -366,9 +366,29 @@ The rise near multiples of MCLK does not behave like phase noise of a jittering 
 | -80 | 1.2 | 1.4 | 1.4 | 1.4 | 0.8 | 0.9 |
 
 ### Backlight and supply
-**Open.** The reference is recorded (`experiments/states.py`, 20 settings of 8 s, present 12 V switching supply, full backlight). The comparison with a dimmed backlight and with a 9 V battery supply is still to be done.
+`experiments/states.py`, `data/supply_and_backlight.csv`: 20 settings of 8 s in each state, in this order: 12 V switching supply (twice), backlight off, 9 V from a USB power bank (two lithium cells in series and a USB PD trigger), 12 V again. 15 minutes of warm-up after each change of supply. Also the full check on 9 V and on 12 V afterwards (`data/check_supply_9v.json`, `data/check_supply_12v.json`).
 
-Prediction, written before the test: the birdies of the 25 MHz family stay the same within 1 dB. The supply lines stay at multiples of 116.3435 kHz, but their levels change, some up and some down.
+![Supply and backlight](fig/supply_and_backlight.png)
+
+Prediction, written before the test: the 25 MHz birdies stay the same within 1 dB; the supply lines keep their frequencies, but change their levels, some up and some down. **Both came true.**
+
+| Lines | Backlight off | 9 V instead of 12 V | Back on 12 V |
+|---|---|---|---|
+| 25 MHz family, 120 lines of the full check | not run | median 0.0 dB, each within 0.7 dB | median 0.0 dB |
+| 25 MHz family, 6 lines | within 0.2 dB | within 0.2 dB | within 0.2 dB |
+| Supply 5.3518 MHz | -0.6 dB | -4.9 | +0.1 |
+| Supply 6.9806 | +0.1 | -1.3 | 0.0 |
+| Supply 10.1219 | -3.4 | -5.9 | -0.1 |
+| Supply 14.0776 | +3.0 | -1.4 | +0.1 |
+| Supply 18.1496 (weak) | +0.7 | +2.0 | -1.3 |
+| Fixed tone 13850.42 Hz | -0.4 | -12 | 0.0 |
+| 58.333 kHz multiples, 12 lines | within 1 dB | within 1.1 dB | within 1 dB, one +4.8 |
+
+- **The strong birdies do not depend on the supply voltage or on the supply's cleanliness.** This does not clear the *internal* 3.3 V supply shared by gate and synthesizer: it is regulated and hardly sees the difference.
+- **The supply lines come from the radio's own converters:** same frequencies on both supplies. Another load or input voltage changes the pulse width, and with it the strength of each harmonic. So 9 V is no cure: on 15 m two lines got 2 to 3 dB stronger.
+- **The tone at 13850.42 Hz belongs to the converters,** as its frequency already said.
+- **The backlight is not the source of the 58.333 kHz lines.** The source stays unknown. The jump at 21.000 MHz in the last recording is a single event without explanation.
+- The power bank added no line above -118 dBFS at these settings.
 
 ## Hypotheses and verdicts
 
@@ -385,6 +405,8 @@ Prediction, written before the test: the birdies of the 25 MHz family stay the s
 | VCO just above 600 MHz is a good choice | question by Hans Summers, G0UPL | 1,072 settings | slightly worse than 700 to 900 MHz |
 | Level grows like a timing error of the LO | this project | slope 19 dB per decade | **fits**, not proven |
 | 25 MHz enters through the shared supply of gate and synthesizer | this project, from the schematic | needs modification B | **open** |
+| A cleaner or lower supply voltage weakens the strong birdies | this project's question | 12 V, 9 V power bank, 12 V | **refuted**; only supply lines change |
+| The backlight makes the 58.333 kHz lines | this project | backlight off | **refuted** |
 | USB traffic makes birdies | | 20 queries per second | **no effect**; rewriting the PLL registers raises the noise |
 
 ## Limits
