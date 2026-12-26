@@ -2,7 +2,7 @@
 
 For the author of the QMX firmware. Reference code in C, integers only: [`src/firmware/birdie_avoid.c`](../src/firmware/birdie_avoid.c). Nothing here needs a hardware change.
 
-The idea is not ours alone: Zhenxing Han, N6HAN, [proposed a nearby clean LO with a digital shift](https://groups.io/g/QRPLabs/message/161605), Anders Helmersson [the same in the firmware](https://groups.io/g/QRPLabs/message/162243), and Vojtech Bubnik, OK1IAK, [a complex mixer behind the ADC](https://groups.io/g/QRPLabs/message/165981). Hans Summers has [birdie avoidance on the to-do list](https://groups.io/g/QRPLabs/message/179853). See [CREDITS.md](CREDITS.md).
+The idea is not ours alone: Anders Helmersson, SM5KAE, [published the method with code](https://groups.io/g/QRPLabs/message/152830) on 2 September 2025. Zhenxing Han, N6HAN, [proposed it independently](https://groups.io/g/QRPLabs/message/161605) in January 2026, and Vojtech Bubnik, OK1IAK, [a complex mixer behind the ADC](https://groups.io/g/QRPLabs/message/165981). Hans Summers has [birdie avoidance on the to-do list](https://groups.io/g/QRPLabs/message/179853). See [CREDITS.md](CREDITS.md).
 
 ## In short
 
@@ -23,7 +23,7 @@ The normal receiver needs only about 3 kHz free of birdies, not the 48 kHz of IQ
 
 ## The formula
 
-A birdie appears at f = ±(p·LO − F), p = 1, 2, 3…, where F is a multiple of an internal clock. Measured on one QMX, firmware 1_04_007; all 109 peaks of a blind test fitted within 2.5 Hz ([BIRDIES.md](BIRDIES.md)). The law was first published on the QRP Labs group by N6HAN.
+A birdie appears at f = ±(p·LO − F), p = 1, 2, 3…, where F is a multiple of an internal clock. Measured on one QMX, firmware 1_04_007; all 109 peaks of a blind test fitted within 2.5 Hz ([BIRDIES.md](BIRDIES.md)). The law was first published on the QRP Labs group by [Anders Helmersson, SM5KAE](https://groups.io/g/QRPLabs/message/151026), in August 2025, and found independently by [N6HAN](https://groups.io/g/QRPLabs/message/161605) in January 2026.
 
 | Source | F | LO harmonics p worth checking | Level |
 |---|---|---|---|

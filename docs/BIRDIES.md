@@ -53,7 +53,7 @@ The exact LO is 25 MHz·(a + b/c)/N, with the registers read by the CAT command 
 ### 1. Harmonics of 25 MHz: up to −62 dBFS
 - **How:** the detector is a switch driven by the LO, so it also receives at multiples of the LO. A harmonic of the reference near p·LO becomes an audio tone. Seen up to p of about 300.
 - **Entry, most likely:** the LO switching edges, disturbed through the supply that the synthesizer shares with the 25 MHz gate. Levels grow with frequency as a fixed timing error would. Not proven.
-- **Who:** Anders Helmersson [named the 25 MHz crystal and an LO harmonic](https://groups.io/g/QRPLabs/message/162233) for a 10 m birdie; Ryuji Suzuki, AB1WX, [explained reception on LO harmonics](https://groups.io/g/QRPLabs/message/161776) and sorted the causes.
+- **Who:** Anders Helmersson, SM5KAE, [published the formula](https://groups.io/g/QRPLabs/message/151026) in August 2025 and [named the crystal and the ADC clock](https://groups.io/g/QRPLabs/message/152830) as sources; Ryuji Suzuki, AB1WX, [explained reception on LO harmonics](https://groups.io/g/QRPLabs/message/161776) and sorted the causes.
 - **Remedy:** other LO; suppressor; hardware B and C.
 
 <a id="src-audio"></a>
@@ -68,7 +68,7 @@ The exact LO is 25 MHz·(a + b/c)/N, with the registers read by the CAT command 
 
 ### 3. Supply converters: about −90 dBFS
 - **How:** harmonics of 116.343 kHz arrive at the detector *input* like a radio signal, so they appear on one side only and stay at fixed radio frequencies: 5.2355, 5.3518, 7.0970, 7.2133, 10.1219 MHz and more.
-- **Who:** QRP Labs designed the frequency to be movable; Hans Summers wrote that this code was not enabled, and that [avoidance is on the to-do list](https://groups.io/g/QRPLabs/message/179853).
+- **Who:** QRP Labs designed the frequency to be movable; Hans Summers wrote in February 2024 that this code [was not enabled yet](https://groups.io/g/QRPLabs/message/117583), and that [avoidance is on the to-do list](https://groups.io/g/QRPLabs/message/179853).
 - **Remedy:** a small change of the divider in the firmware would clear the window on all bands. Suppressor; hardware E, D, J. Another LO does not help.
 
 <a id="src-fixed"></a>

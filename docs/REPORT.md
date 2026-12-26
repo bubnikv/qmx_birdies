@@ -225,7 +225,7 @@ Their suppressor (`main/dsp/spur_map.c`) nudges the dial by 25, now 30 Hz, finds
 
 **QRP Labs group (groups.io), read 25 December 2026.**
 
-*The same law was published before this work.* Zhenxing Han, N6HAN, 25 January 2026, thread "Formula for fitting/predicting birdies" (message 161605): f = |Fx - n*LO|, n an integer, fitted on 40, 20 and 15m, with the proposal to use a nearby clean LO and shift digitally. Anders Helmersson (162233) used 13 x 25 MHz - 11 x LO on 10m. The sources Fx, left partly unexplained there, identified with the clocks of this report:
+*The same law was published before this work.* Anders Helmersson, SM5KAE, 8 August 2025 (message 151026): n x crystal - d x VFO; on 2 September 2025 (152830) also the ADC clock as source and the clean-LO method with code. Zhenxing Han, N6HAN, 25 January 2026, thread "Formula for fitting/predicting birdies" (message 161605): f = |Fx - n*LO|, n an integer, fitted on 40, 20 and 15m, with the proposal to use a nearby clean LO and shift digitally. Anders Helmersson (162233) used 13 x 25 MHz - 11 x LO on 10m. The sources Fx, left partly unexplained there, identified with the clocks of this report:
 
 | N6HAN's Fx (Hz), n | Identified as | Difference |
 |---|---|---|
