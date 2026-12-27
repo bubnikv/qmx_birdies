@@ -10,7 +10,7 @@ This round of measurements ended on 26 December 2026. It used one radio, a dummy
 | [4. Filter the supply lines](#job4) | soldering iron | an evening | do they go away? |
 | [5. Listen with an antenna](#job5) | antenna | 1 h | which birdies matter on the air? |
 | [6. Signal generator](#job6) | clean generator, attenuator | 1 h | how strong are image, copies and folding? |
-| [7. Audio clock noise](#job7) | SDR or spectrum analyser and a small loop; or a soldering iron; or the firmware source | 1 to 2 h | what makes the audio clock noisy? |
+| [7. Audio clock noise](#job7) | tinySA or SDR and a small loop; or a soldering iron; or the firmware source | 1 to 2 h | what makes the audio clock noisy? |
 | [8. Small things](#job8) | ferrite, other USB port | 10 min | source of the weak fixed tones |
 | [9. Firmware](#job9) | the firmware source | | avoid birdies in the radio itself |
 | [10. Suppressor](#job10) | C++ | | make it ready for strong stations |
@@ -155,13 +155,40 @@ Record the IQ stream, read `PL;` at every point, repeat each point with the gene
 
 <a id="job7"></a>
 ## 7. Audio clock noise
-**Aim.** Near 21.315, 14.242 and 21.080 MHz the noise rises by up to 11 dB. It appears where p·LO meets a multiple of MCLK. On 10 m the place is 28.103 MHz in USB. Our measurements say that it is mostly jitter of the audio clock. **What makes the clock jitter?**
+**Aim.** Near 21.315, 14.242 and 21.080 MHz the noise rises by up to 11 dB. It appears where p·LO meets a multiple of MCLK. On 10 m the place is 28.103 MHz in USB. Our measurements say that it is mostly jitter of the audio clock, most likely from the PLL's oscillator or its supply. **What makes the clock jitter?**
 
-**Known.** It explains 94 % of the changes of our noise floor. Volume zero, CAT traffic, supply voltage and backlight change nothing. The supply converters and the 58.333 kHz timer do shift the clock's timing a little ([measurement](REPORT.md#noise-bands-the-clock-itself)). Roelof Bakker, PA0RDT, [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
+**Known.** It explains 94 % of the changes of our noise floor. Volume zero, CAT traffic, supply voltage and backlight change nothing. The supply converters and the 58.333 kHz timer do shift the clock's timing a little ([measurement](AUDIO_CLOCK_NOISE.md)). Roelof Bakker, PA0RDT, [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
 
 Four tests, each on its own. All numbers are predictions, not measurements.
 
-**A. Look at the clock itself.** Put a small loop close to the MCLK track at the CPU (pin PC9) without touching it, and show 24.580 and 25.000 MHz in one spectrum. *If the clock jitters as we think,* 24.580 MHz stands on a pedestal about 46 to 48 dB below it in 300 Hz bandwidth, which falls to half at 50 to 60 kHz, and 25 MHz is much cleaner. The clock must stand at least 55 dB above the noise of the pickup, or the pedestal stays hidden. *If there is no pedestal,* our explanation is wrong.
+**A. Look at the clock itself.** Put a small loop close to the MCLK track at the CPU (pin PC9, pin 66) without touching it, and compare the audio clock with the 25 MHz reference. *If the audio clock jitters as we think,* its line stands on a hill of noise, and the reference does not. This shows *whether* the clock is noisy, not *why*.
+
+| Instrument | Look at | Clean reference | Expected top of the hill |
+|---|---|---|---|
+| receiver with a spectrum display, for example a PERSEUS | 24.580 MHz | 25.000 MHz | 46 to 48 dB below the line, in 300 Hz |
+| [tinySA](https://tinysa.org/wiki/pmwiki.php?n=Main.Specification), the basic model is enough | **147.479 MHz**, 6 times the clock | 150.000 MHz, 6 times 25 | about 20 dB below the line, in 3 kHz |
+
+The hill falls to half its power at 50 to 60 kHz from the line. The 6th multiple is easier, because there the hill stands about 15 dB higher.
+
+*With the tinySA, step by step:*
+1. Dummy load on the QMX, receive on 21.080 MHz. **Never transmit while the loop is near:** the tinySA can be damaged.
+2. Make a loop of 5 to 10 mm from insulated wire at the end of a thin coaxial cable. Connect it to the *low* input, and check that the tinySA is set to input, not to generator.
+3. Set the centre to 147.479 MHz, span 500 kHz, resolution bandwidth 3 kHz, averaging on.
+4. Move the loop until the line is as strong as possible. It should be above about -80 dBm, or the hill stays hidden in the tinySA's own noise. Fix the loop there.
+5. Save the picture. Note the line, and the noise at 20, 50, 100 and 200 kHz beside it. Leave out the first 15 kHz: there the 3 kHz filter itself is still visible.
+6. *Do not move the loop.* Do the same at 150.000 MHz.
+7. Extra: the same at 168.000 MHz, the CPU clock, which a second PLL in the same chip makes.
+
+| You see | It means |
+|---|---|
+| hill at 147.479, none at 150 | the audio clock is noisy, now seen at its source |
+| no hill at 147.479, although the line is strong enough | our explanation is wrong |
+| the same hill at both | it comes from the instrument or the setup; the test decides nothing |
+| 150 too weak to compare | check the tinySA with another clean signal of the same strength |
+| a hill at 168 as well | a common cause, such as the supply, becomes more likely |
+| 168 clean | the audio PLL or its output stage becomes more likely |
+
+By its [data](https://tinysa.org/wiki/pmwiki.php?n=TinySA4.Comparison) the noise of the tinySA itself is far enough below the expected hill: about -83 dBc/Hz at 10 kHz and -98 at 100 kHz, against -55 for the hill. Those figures hold for 30 MHz; step 6 checks them at this frequency. A nanoVNA cannot do this test: it measures parts, not noise.
 
 **B. Other PLL settings** (firmware): [table](FIRMWARE_PROPOSAL.md#audio-pll). If the noise falls, it is the PLL.
 
@@ -196,6 +223,7 @@ For Hans Summers and QRP Labs: [FIRMWARE_PROPOSAL.md](FIRMWARE_PROPOSAL.md), wit
 | | |
 |---|---|
 | [BIRDIES.md](BIRDIES.md) | the explanation from top to bottom |
+| [AUDIO_CLOCK_NOISE.md](AUDIO_CLOCK_NOISE.md) | why the noise rises on some dials |
 | [REPORT.md](REPORT.md) | every measurement, every test, every correction |
 | [REPRODUCE.md](REPRODUCE.md) | repeat the full study |
 | [../data/README.md](../data/README.md) | tables and sample recordings |

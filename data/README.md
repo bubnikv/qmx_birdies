@@ -60,12 +60,14 @@ Made by `src/experiments/export.py` from recordings; figures by `src/figures.py`
 | `supply_and_backlight.csv` | one line in five states: 12 V twice, backlight off, 9 V power bank, 12 V again | [backlight and supply](../docs/REPORT.md#backlight-and-supply) |
 
 ## Noise of the audio clock, 27 December 2026
-Discussed in [REPORT.md](../docs/REPORT.md#noise-bands-the-clock-itself). `harmonic` = which multiple of 24.579832 MHz.
+Explained in [AUDIO_CLOCK_NOISE.md](../docs/AUDIO_CLOCK_NOISE.md), discussed in [REPORT.md](../docs/REPORT.md#noise-bands-the-clock-itself). `harmonic` = which multiple of 24.579832 MHz.
 
 | File | One row is | Columns that need a word |
 |---|---|---|
 | `clock_noise_relation.csv` | one test at one distance from the clock multiple, made by `clock_noise.py eval` | `test`: `mirrored` = both sides of one multiple, `with harmonic 18` = same side of two multiples. `relation_real`, `relation_imag`: 0 = independent, 1 = identical. `share_of_extra_noise`: part explained by jitter, 1 = all. `control_relation`: the same at a wrong place, should be near 0 |
 | `clock_noise_shape.csv` | extra noise at one distance from the clock multiple, made by `clock_noise.py shape` | `VCO_noise_…`: noise of the PLL's oscillator, at 172 MHz, that would explain this row |
+| `clock_noise_bands.csv` | one dial | `measured_dB`, `expected_dB`: noise above a quiet dial, median over the window. `pass` 0 was used to fit the calculation, 1 is the test |
+| `clock_noise_dip.csv` | extra noise at one distance from a clock multiple, close in | 1 = as strong as the noise of a quiet dial; two independent passes |
 | `clock_lines.csv` | one weak line beside a clock multiple, measured at two dials, made by `clock_lines.py eval` | `clearly_seen`: at both dials more than 11 dB over the noise and within 0.35 Hz. `timing_shift_ps_peak`: only valid if the line is a pure timing error |
 
 `check_supply_9v.json` and `check_supply_12v.json` are the results of `src/qmx_birdie_check.py` on the two supplies.

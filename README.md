@@ -42,6 +42,7 @@ One radio (60 to 15 m, firmware 1_04_007), dummy load, 25 and 26 December 2026. 
 | | |
 |---|---|
 | [BIRDIES.md](docs/BIRDIES.md) | the explanation, with glossary |
+| [AUDIO_CLOCK_NOISE.md](docs/AUDIO_CLOCK_NOISE.md) | why the noise rises on some dials, step by step |
 | [HANDOFF.md](docs/HANDOFF.md) | open jobs, step by step |
 | [HARDWARE.md](docs/HARDWARE.md) | all proposed modifications, ranked |
 | [CLOCK_FILTER_PROPOSAL.md](docs/CLOCK_FILTER_PROPOSAL.md) | building instructions for the first of them |

@@ -101,7 +101,9 @@ A low-noise 3.3 V regulator for IC204 only. It removes slow supply noise that a 
 ### L: capacitor at the supply pin of the CPU's PLLs
 **Aim.** Less noise near 21.080, 21.315, 14.242 and 14.058 MHz.
 
-**Reasoning.** The CPU's PLLs, among them the one that makes the audio clock, are fed through pin 22 (VDDA). The QRP Labs schematics of Rev 2 and Rev 5 show L202, 47 µH, and C214, 0.1 µF, in front of it. These two resonate at 1/(2π·√(L·C)) = 73 kHz, so supply noise around that frequency is *amplified*. ST asks for 1 µF in addition to the 0.1 µF ([AN4488](https://www.st.com/resource/en/application_note/an4488-getting-started-with-stm32f4xxxx-mcu-hardware-development-stmicroelectronics.pdf)). We found that 58.333 and 116.343 kHz [do shift the timing of the audio clock](REPORT.md#noise-bands-the-clock-itself); 58 kHz, the weaker line elsewhere, at least as much as 116.
+**Reasoning.** The CPU's PLLs, among them the one that makes the audio clock, are fed through pin 22 (VDDA). The QRP Labs schematics of Rev 2 and Rev 5 show L202, 47 µH, and C214, 0.1 µF, in front of it. These two resonate at 1/(2π·√(L·C)) = 73 kHz, so supply noise around that frequency is *amplified*. ST asks for 1 µF in addition to the 0.1 µF ([AN4488](https://www.st.com/resource/en/application_note/an4488-getting-started-with-stm32f4xxxx-mcu-hardware-development-stmicroelectronics.pdf)). We found that 58.333 and 116.343 kHz [do shift the timing of the audio clock](AUDIO_CLOCK_NOISE.md); 58 kHz, the weaker line elsewhere, at least as much as 116.
+
+![Supply filter of the PLLs, today and with modification L](fig/modl_circuit.png)
 
 **Change.** 22 µF ceramic, 6.3 V or more, in series with 1 Ω, across C214. C214 stays. Calculated from the supply to the pin, with 1 Ω assumed for the coil:
 
@@ -109,6 +111,14 @@ A low-noise 3.3 V regulator for IC204 only. It removes slow supply noise that a 
 |---|---|---|---|
 | Today | +8 dB | +16 | -4 |
 | With L | -25 dB | -27 | -31 |
+
+0 dB means that supply noise reaches the PLL unchanged, plus means amplified, minus means weakened:
+
+![What the filter lets through](fig/modl_filter.png)
+
+**Finding the place.** We do not know where C214 sits on the board; the drawing shows how it is connected. Look for it with an ohmmeter, with the radio switched off and unplugged:
+
+![Finding C214](fig/modl_place.png)
 
 **Expected.** *If the disturbance comes through this pin,* the 58.333 kHz lines beside the audio clock fall by about 33 dB and the 116.343 kHz lines by about 27. That is a clear test. **Whether the broad noise falls too is uncertain:** supply noise passing the resonance should leave a hump 73 kHz beside the clock multiple, and we see none. The PLL's own noise would not change.
 

@@ -3,6 +3,8 @@
   python src/experiments/clock_noise.py sim     check of the method on simulated noise: no jitter, then 40 % jitter
   python src/experiments/clock_noise.py eval    -> data/clock_noise_relation.csv
   python src/experiments/clock_noise.py shape   -> data/clock_noise_shape.csv, from the band sweeps of collect.py
+  python src/experiments/clock_noise.py bands   -> data/clock_noise_bands.csv: expected and measured noise at every dial, after 'noisemap', which reads longsweep.py's recordings
+  python src/experiments/clock_noise.py dip     -> data/clock_noise_dip.csv: noise close to the clock multiples
 Two tests. (1) mirrored: clock jitter makes the noise above and below ONE harmonic mirror images with opposite sign. Amplitude noise has
 the same sign, so a mixture of both cancels. (2) same side: jitter shifts ALL harmonics together, in proportion to their number, so the noise
 beside the 6th and the 12th or 18th harmonic must rise and fall together. This also works further out, and nothing cancels."""
@@ -88,4 +90,62 @@ def shape():
             T.append((k,p,lo,hi,g.sum(),f"{10*np.log10(max(1+e,1e-3)):.2f}",v))
     with open("data/clock_noise_shape.csv","w",newline="") as g: csv.writer(g).writerows(["harmonic LO_multiple from_kHz to_kHz recordings extra_noise_dB VCO_noise_dBc_per_Hz_at_1MHz".split()]+T)
     for t in T: print(*t)
-if __name__=="__main__": {"rec":record,"sim":simulate,"eval":evaluate,"shape":shape}[sys.argv[1]]()
+DIP=8e3
+def parts(k,h0,D,f):
+    """four shapes for one meeting point, D = p*LO - k*MCLK: received at +f or at -f, each without and with a dip beside the clock multiple"""
+    h=h0*k**.7; D=np.asarray(D,float)[...,None]; R=[]
+    for g in (1,-1): v2=(g*f-D)**2; H=1/(1+v2/h**2); R+=[H,H*v2/(v2+DIP**2)]
+    return R
+def noisemap():
+    """average spectrum of every recording of longsweep.py, 256 points"""
+    N=256; v=np.hanning(N); f=np.fft.fftshift(np.fft.fftfreq(N,1/FS))
+    for b in BANDS:
+        LO=[];P=[];pas=[]
+        for ps in (0,1):
+            d=np.load(f"data/work/long{ps}_{b}.npz"); hi=d["hi"]; lw=d["lo"]
+            for i,m in enumerate(d["meta"]):
+                x=(hi[i].astype(np.int32)*256+lw[i])/2**23; z=x[:,0]+1j*x[:,1]; z=z-z.mean(); j=np.arange(0,len(z)-N+1,N//2)[:,None]+np.arange(N)
+                P.append(np.fft.fftshift((abs(np.fft.fft(z[j]*v,axis=1))**2).mean(0))/(v@v)/FS); LO.append(m[1]); pas.append(ps)
+        np.savez(f"data/work/noisemap_{b}.npz",lo=LO,P=np.array(P,np.float32),f=f,ps=pas); print(b,len(LO))
+BANDS=("60m","40m","30m","20m","17m","15m")
+def bands():
+    """places from the clocks alone; per band one floor and one width, per meeting point height, side and dip fitted on pass 0. Pass 1 (other dials, other time) is the test"""
+    from math import gcd; from scipy.optimize import nnls
+    T=[]; X=[]
+    for b in BANDS:
+        d=np.load(f"data/work/noisemap_{b}.npz"); LO,P,f,ps=(d[n] for n in ("lo","P","f","ps")); g=[np.arange(i,i+5) for i in range(18,238,5) if abs(f[i:i+5]).min()>2500]; fg=np.array([f[i].mean() for i in g]); Y=np.array([np.median(P[:,i],1) for i in g]).T; tr=ps==0
+        def fit(clock):
+            M=[(p,k) for p in range(1,63) for k in range(1,21) if gcd(p,k)==1 and abs(p*LO-k*clock).min()<3e5]; best=None
+            for h0 in (6e3,8e3,1e4,1.2e4,1.5e4):
+                A=np.stack([np.ones(Y.shape)]+[q for p,k in M for q in parts(k,h0,p*LO-k*clock,fg)],-1); w=1/Y[tr]; c,r=nnls((A[tr]*w[...,None]).reshape(-1,A.shape[-1]),np.ones(w.size))
+                if best is None or r<best[0]: best=(r,h0,c,A@c)
+            return (M,)+best[1:]
+        M,h0,c,Q=fit(MCLK); fl=c[0]; m=10*np.log10(np.median(Y,1)/fl); q=10*np.log10(np.median(Q,1)/fl); t=~tr; ex=lambda q: 100*(1-np.var((m-q)[t])/np.var(m[t]))
+        bad=[ex(10*np.log10(np.median(fit(MCLK*u)[3],1)/fl)) for u in (.994,1.005)]
+        print(f"{b}: floor {10*np.log10(fl):.1f} dBFS/Hz, width {h0:.0f} Hz x k^0.7, explains {ex(q):.0f} % of the variation of pass 1, deviation {np.std((m-q)[t]):.2f} dB; with a clock 0.6 % too low / 0.5 % too high {bad[0]:.0f} / {bad[1]:.0f} %"); H=[]
+        for n,(p,k) in enumerate(M):
+            lo=k*MCLK/p; top=float(np.median(sum(a*x for a,x in zip(c[1+4*n:5+4*n],parts(k,h0,np.array([0.]),fg)))))/fl; H.append(top)
+            if top>.07 and LO.min()<lo<LO.max(): print(f"   {p} x LO = {k} x MCLK, dial {(lo+12000)/1e6:.4f} MHz: +{10*np.log10(1+top):.1f} dB")
+        for p in range(1,12):       # noise bands of 25 MHz mixed with MCLK? left-over noise where p*LO = i*25 MHz + k*MCLK, away from the bands above
+            for k in (*range(-12,0),*range(1,13)):
+                i=round((p*LO.mean()-k*MCLK)/25e6); n=abs(p*LO-i*25e6-k*MCLK)<2e4
+                if i and (n&t).sum()>2 and q[n].max()<1: X.append((round(float((m-q)[n&t].mean()),2),b,p,i,k,round((i*25e6+k*MCLK)/p/1e6+.012,4)))
+        for s in np.argsort(LO): T.append((b,f"{LO[s]+12000:.0f}",ps[s],f"{m[s]:.2f}",f"{q[s]:.2f}"))
+        np.savez(f"data/work/noisefit_{b}.npz",M=M,c=c,h0=h0,top=H)
+    x=np.array([a[0] for a in X]); print(f"25 MHz x MCLK mixtures: {len(X)} places, left-over noise {x.mean():+.2f} dB on average, scatter {x.std():.2f}, largest",sorted(X,reverse=True)[:4])
+    with open("data/clock_noise_bands.csv","w",newline="") as g: csv.writer(g).writerows(["band dial_Hz pass measured_dB expected_dB".split()]+T)
+def dip():
+    """extra noise against the distance from ONE clock multiple, the two received sides separated, both passes apart"""
+    from scipy.optimize import nnls
+    E=np.r_[0,1.5,4,8,13,20,30,42,56,75,100,130,170,220,330]*1e3; n=len(E); T=[]
+    for b,p,k in (("20m",7,4),("15m",7,6),("20m",19,11),("15m",15,13)):
+        d=np.load(f"data/work/noisemap_{b}.npz"); f=d["f"]; R=[]
+        for ps in (0,1):
+            D=p*d["lo"]-k*MCLK; s=(d["ps"]==ps)&(abs(D)<3e5); D=D[s]; x=d["P"][s]*10**13.65; md=np.array([np.median(x[:,max(0,i-6):i+7],1) for i in range(len(f))]).T; g=(abs(f)>2500)&(abs(f)<20500)&(x<1.35*md)&(x>.6*md)
+            y=x[g]; F=np.broadcast_to(f,x.shape)[g]; DD=np.broadcast_to(D[:,None],x.shape)[g]; a=np.digitize(abs(F-DD),E)-1; c=np.digitize(abs(F+DD),E)-1; q=(a<n-1)&(c<n-1); y,a,c=y[q],a[q],c[q]; gp=.5; w=1/np.maximum(y,1); r=np.arange(len(y))
+            for _ in range(25):
+                A=np.zeros((len(y),n)); A[r,a]+=gp; A[r,c]+=1-gp; A[:,-1]=1; co=nnls((A*w[:,None])[::2],(y*w)[::2])[0]; u=co[a]-co[c]; z=y-co[-1]-co[c]; gp=np.clip((u*z*w*w).sum()/(u*u*w*w).sum(),0,1)
+            R.append(co[:-1]/co[-1]); print(k,"share received at +f %.2f"%gp,np.round(R[-1],2))
+        T+=[(k,p,E[i]/1e3,E[i+1]/1e3,f"{R[0][i]:.3f}",f"{R[1][i]:.3f}") for i in range(n-1)]
+    with open("data/clock_noise_dip.csv","w",newline="") as g: csv.writer(g).writerows(["harmonic LO_multiple from_kHz to_kHz extra_noise_pass0 extra_noise_pass1".split()]+T)
+if __name__=="__main__": {"noisemap":noisemap,"bands":bands,"dip":dip,"rec":record,"sim":simulate,"eval":evaluate,"shape":shape}[sys.argv[1]]()

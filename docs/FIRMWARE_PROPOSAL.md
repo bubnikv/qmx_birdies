@@ -142,7 +142,7 @@ The PC expects the LO at dial − 12 kHz, so the firmware should not shift it un
 
 The band is about 100 kHz / p wide on each side, so on 15 m (p = 15) a move of 7 kHz is about one half width.
 
-- **A quieter audio clock.** The noise bands are mostly [jitter of MCLK](REPORT.md#noise-bands-the-clock-itself), and the audio PLL is the likely source. Three settings to try, one at a time. All are calculated and **untested**; whether they help is the question:
+- **A quieter audio clock.** The noise bands are mostly [jitter of MCLK](AUDIO_CLOCK_NOISE.md), and the audio PLL is the likely source. Three settings to try, one at a time. All are calculated and **untested**; whether they help is the question:
 
 | Setting | PLL input | PLL oscillator | MCLK against today |
 |---|---|---|---|
@@ -151,7 +151,7 @@ The band is about 100 kHz / p wide on each side, so on 15 m (p = 15) a move of 7
 | 13 / 179 / 7, then MCO2 divided by 2 | 1.923 MHz | 344 MHz | +329 ppm |
 | output speed of the MCLK pin *medium* | | | the same |
 
-ST recommends 2 MHz at the PLL input to limit jitter. In the second and third row the I2S clock from the same PLL doubles as well, so its own divider must be doubled too. That MCLK leaves the CPU at PC9 through MCO2 is concluded from the pin and from the ratio of 512 to the sample rate. *Test:* noise at dial 21.080 against 21.140 MHz with a dummy load, today +6 dB.
+The three numbers are the dividers and the multiplier M / N / R: MCLK = 25 MHz / M · N / R. *PLL input* means 25 MHz / M, a point inside the CPU where the PLL compares its oscillator with the reference. ST allows 1 to 2 MHz there and recommends 2 MHz to limit jitter. In the second and third row the I2S clock from the same PLL doubles as well, so its own divider must be doubled too. That MCLK leaves the CPU at PC9 through MCO2 is concluded from the pin and from the ratio of 512 to the sample rate. *Test:* noise at dial 21.080 against 21.140 MHz with a dummy load, today +6 dB.
 
 ## What was assumed
 

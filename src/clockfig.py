@@ -55,3 +55,31 @@ d.part(8.2,4.7,11.6,"R1 33 Ω",B); d.a.add_patch(Rectangle((11.6,4.48),.9,.44,fc
 d.part(8.2,2.5,11.6,"R2 47–100 Ω",B); d.a.add_patch(Rectangle((11.6,2.28),.9,.44,fc="#e0c068",ec=K)); d.t(12.05,1.85,"old pad 4\n(clock net)",G,fs=9.5)
 d.w((8.4,4.7),(8.4,5.9),(6.5,5.9),c=B); d.w((6.5,5.7),(6.5,6.1),c=B,lw=2.5); d.w((6.36,5.7),(6.36,6.1),c=B,lw=2.5); d.w((6.36,5.9),(3.0,5.9),(3.0,1.5),(4.7,1.5),(4.7,2.33),c=B); d.dot(8.4,4.7,B); d.t(6.43,6.4,"C2 0.1 µF, as short as possible across the top of the chip",B,fs=9.5)
 d.t(.1,.55,"Pins 1, 2 and 3 stay soldered. Not to scale.",G,ha="left",fs=9.5); d.save("ic202_mod")
+# ---- modification L (HARDWARE.md): supply pin of the CPU's PLLs
+d=D(13,5.2,17.4,6.6,"")
+for x,l,c in ((.3,"Today",K),(8.6,"With modification L: blue parts are new",B)): d.t(x,6.25,l,c,ha="left",fs=13,fontweight="bold")
+for x0,new in ((0,False),(8.6,True)):
+    d.t(x0+.55,4.6,"VDD\n3.3 V",fs=9.5); d.part(x0+1,4.6,x0+2.8,"L202 47 µH",kind="l"); d.w((x0+2.8,4.6),(x0+6.0,4.6),c=K if new else O,lw=1.5 if new else 3); d.box(x0+6.0,1.9,2.0,3.3,"CPU\nIC203\n\nPLLs"); d.dot(x0+3.2,4.6); d.cap(x0+3.2,4.6,"C214\n0.1 µF")
+    d.t(x0+5.9,4.83,"pin 22, VDDA",G,ha="right",fs=8.5); d.w((x0+6.0,2.4),(x0+5.6,2.4),(x0+5.6,2.15)); d.gnd(x0+5.6,2.15); d.t(x0+5.5,2.62,"pin 20, VSSA",G,ha="right",fs=8.5)
+    if new: d.dot(x0+4.7,4.6,B); d.w((x0+4.7,4.6),(x0+4.7,4.3),c=B); d.a.add_patch(Rectangle((x0+4.58,3.75),.24,.55,fc="white",ec=B,lw=1.6,zorder=3)); d.t(x0+4.95,4.03,"1 Ω",B,ha="left",fs=9.5); d.cap(x0+4.7,3.75,"22 µF",B,L=.8)
+d.t(.3,1.0,"Coil and capacitor swing together at 73 kHz.\nSupply noise near that frequency arrives stronger at the PLL.",O,ha="left",fs=10); d.t(8.9,1.0,"The large capacitor swallows the noise,\nthe 1 Ω resistor stops the swinging.",B,ha="left",fs=10); d.save("modl_circuit")
+# ---- its effect, calculated: coil with 1 ohm, load 200 ohm
+f=np.logspace(3,6,1500); q=lambda f,n: (lambda w: (lambda Z: 20*np.log10(abs(Z/(Z+1+w*47e-6)*(1+1/200))))(1/(w*1e-7+1/200+(1/(1+1/(w*22e-6)) if n else 0))))(2j*np.pi*np.asarray(f,float))
+fig,a=plt.subplots(figsize=(10,4.8),constrained_layout=True); a.axhline(0,color=G,lw=1); a.plot(f/1e3,q(f,0),color=O,lw=2.2); a.plot(f/1e3,q(f,1),color=B,lw=2.2); a.set_xscale("log"); a.set(xlim=(1,1000),ylim=(-62,24),xlabel="frequency of the supply noise, kHz",ylabel="noise at the PLL's pin against the supply, dB"); a.set_xticks([1,10,100,1000],["1","10","100","1000"])
+a.grid(color="#e7e7e7",lw=.8); a.set_axisbelow(True); a.spines[["top","right"]].set_visible(False); a.set_title("Calculated: what the filter in front of the PLL lets through",loc="left",fontsize=12.5)
+for x,l,h in ((58.333,"58.3 kHz timer","right"),(116.343,"116.3 kHz supply","left")):
+    u,v=float(q(x*1e3,0)),float(q(x*1e3,1)); a.annotate("",(x,v+1),(x,u-1),arrowprops=dict(arrowstyle="-|>",color=K,lw=1.4)); a.plot([x],[u],"o",color=O,ms=8,mec="white"); a.plot([x],[v],"o",color=B,ms=8,mec="white"); a.text(x*(.93 if h=="right" else 1.75),-12 if h=="right" else -7,f"{l}:\n{u-v:.0f} dB less",ha=h,va="center",fontsize=9.5)
+a.text(90,17,"today: stronger than the supply noise itself",fontsize=9.5,va="center"); a.text(1.15,-13,"with modification L",fontsize=9.5); a.text(1.05,1.5,"0 dB: passes unchanged",fontsize=8.5,color=G); fig.savefig("docs/fig/modl_filter.png",dpi=130); plt.close(fig)
+# ---- finding the place
+d=D(12,6.2,15.4,8,"Finding C214: it is wired to pins 20 to 22 of the CPU (seen from above)")
+d.a.add_patch(FancyBboxPatch((9.2,.9),5.2,5.9,boxstyle="round,pad=0,rounding_size=.12",fc="#f2f2f2",ec=K,lw=1.8)); d.t(11.8,3.9,"IC203\nCPU, 100 pins",fs=11); d.a.add_patch(Circle((9.6,6.4),.12,color=K)); d.t(9.85,6.4,"pin 1",G,ha="left",fs=9)
+Y={1:6.4,2:6.05,19:4.25,20:3.6,21:2.95,22:2.3,23:1.65,25:1.15}
+for n,y in Y.items(): h=n in (20,21,22); d.a.add_patch(Rectangle((8.65,y-.12),.55,.24,fc=O if n in (21,22) else "#cccccc",ec=K,lw=1)); d.t(9.35,y,str(n),K,ha="left",fs=9,fontweight="bold" if h else "normal") if n>2 else None
+d.t(8.92,5.2,"⋮",fs=14)
+d.w((8.65,2.3),(4.0,2.3),c=O,lw=2.5); d.w((8.65,2.95),(8.2,2.95),(8.2,2.3),c=O,lw=2.5); d.dot(8.2,2.3,O); d.w((8.65,3.6),(4.0,3.6)); d.t(8.5,2.02,"VDDA, VREF+",G,ha="right",fs=9); d.t(8.5,3.85,"ground (VSSA)",G,ha="right",fs=9)
+d.part(1.2,2.3,4.0,"L202 47 µH",kind="l"); d.t(.9,2.3,"VDD",ha="right",fs=9.5)
+d.w((6.0,3.6),(6.0,3.03)); d.w((6.0,2.87),(6.0,2.3),c=O); 
+for y in (3.03,2.87): d.w((5.75,y),(6.25,y),lw=3)
+d.t(6.35,2.95,"C214",ha="left",fs=10); d.dot(6.0,3.6); d.dot(6.0,2.3,O)
+d.dot(4.6,3.6,B); d.dot(4.6,2.3,B); d.w((4.6,3.6),(4.6,3.33),c=B); d.w((4.35,3.33),(4.85,3.33),c=B,lw=3); d.w((4.35,3.2),(4.85,3.2),c=B,lw=3); d.w((4.6,3.2),(4.6,2.95),c=B); d.a.add_patch(Rectangle((4.48,2.5),.24,.45,fc="white",ec=B,lw=1.6,zorder=3)); d.w((4.6,2.5),(4.6,2.3),c=B); d.t(4.25,3.27,"22 µF",B,ha="right",fs=10); d.t(4.35,2.73,"1 Ω",B,ha="right",fs=10)
+d.t(.1,6.05,"Check with an ohmmeter, radio off and unplugged:\n1  one end of C214: about 0 Ω to pin 22\n2  the other end: about 0 Ω to ground\n3  the end at pin 22 also leads straight to one end of L202\nOther capacitors reach pin 22 only through the coil.",ha="left",va="center",fs=9.8); d.t(.1,.55,"Connections, not the real positions of the parts. Not to scale.",G,ha="left",fs=9.5); d.save("modl_place")
