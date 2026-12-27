@@ -98,10 +98,35 @@ The dial alone is not accurate enough for this: the firmware's LO differs from "
 
 **How they were identified.** 2,900 recordings were searched for lines without assuming any clock, except that the two known 25 MHz families were removed first. Of 975 strong sources 97 % matched one of these clocks. Random frequencies matched in 0.03 % of the cases. The synthesizer's own oscillator, the CPU's internal RC oscillators and the display left no trace of their own.
 
+<a id="which"></a>
+
+### Which birdie is this?
+
+Tune slowly and watch the panadapter. Each source moves in its own way:
+
+![Four kinds of birdies](fig/which.png)
+
+In these pictures the dial runs from bottom to top. The dark stripe in the middle is the noise around the LO ([chapter 7](#7-the-noise-in-the-centre)).
+
+| Picture | What you see when you tune | Source | What helps |
+|---|---|---|---|
+| **A** | lines on both sides of the LO that run many times faster than the dial | [25 MHz](#src-25mhz) | other LO, suppressor |
+| **B** | one line that behaves like a station: it always has the same radio frequency | [supply](#src-supply) | suppressor; the LO does not help |
+| **C** | no line, but the noise rises, over some 10 to 20 kHz of dial | [audio clock](#src-audio) | other LO; the suppressor does not help |
+| **D** | weak lines that stand still in the panadapter, here 1.5 kHz beside the LO | [fixed tones](#src-fixed) | nothing needed: too weak, and not in the audio passband |
+
+The scattered dots in B and D are 25 MHz birdies too. They run so fast that they jump at every step of 1 kHz. The audio clock also makes lines; they look like those in A.
+
+**One side or both?** If you cannot tune, look for a partner at the same distance on the other side of the LO:
+
+![One side or both](fig/sides.png)
+
+A line with a partner is made in the mixer itself, or enters there while it switches. A line without one came in through the mixer *input*, as a station does. The receiver can tell the two sides apart only for signals from the input.
+
 <a id="src-25mhz"></a>
 
 ### 3.1 Harmonics of 25 MHz: up to −62 dBFS
-- **Signature:** both sides of the LO, similar strength (3 dB apart in the median), moves p times as fast as the dial.
+- **Signature:** picture A. The two sides are 3 dB apart in the median; the line moves p times as fast as the dial.
 - **Where:** everywhere; strongest at the bad spots of chapter 4.
 - **Remedies:** other LO; suppressor; hardware modifications B and C.
 
@@ -111,7 +136,7 @@ The dial alone is not accurate enough for this: the firmware's LO differs from "
 - **Lines** where p·LO meets a multiple of MCLK, strongest near 14.242 and 14.057 MHz. Weaker ones (up to −88) where 25 MHz mixes with the 6.145 MHz modulator clock.
 - **Noise bands:** near the same meeting points the *noise* rises over 30 to 110 kHz: at 21.315 MHz by 8 to 11 dB, 14.242 (+6), 21.080 (+6), 14.058 (+4), 7.241 (+4). This explains 94 % of the changes of the noise floor. Reiner, DL8LRZ, and Roelof Bakker, PA0RDT, reported it; Suzuki tied it to the audio clock. On 10 m, which our radio lacks, Anders Helmersson, SM5KAE, [measured](https://groups.io/g/QRPLabs/message/161842) about +10 dB near 28.104 MHz in CW; the formula gives 28.1039.
 - **Where the noise comes from:** mostly from *jitter* of the audio clock, small random errors in the timing of its edges. The noise beside the 6th multiple of MCLK and the noise beside its 18th rise and fall together, as only a common cause can make them. The share is about 60 % close to the multiple and 80 to 95 % from 11 to 25 kHz beside it. The oscillator of the CPU's audio PLL, or its supply, is the **likely** source: right beside the clock line the noise is weaker, as if the PLL corrected it. Mixtures of 25 MHz with the clock make lines, but no noise. A smaller part behaves like a change of strength and is not explained. **[Step-by-step explanation](AUDIO_CLOCK_NOISE.md)**, [tests that would decide it](HANDOFF.md#job7).
-- **Remedies:** other LO; the suppressor removes the lines, not the noise; other settings of the audio PLL ([untested](FIRMWARE_PROPOSAL.md#audio-pll)); hardware modifications L and F.
+- **Remedies:** other LO; the suppressor removes the lines, not the noise; other settings of the audio PLL ([untested](FIRMWARE_PROPOSAL.md#audio-pll)); hardware modifications L, F and [M](HARDWARE.md#mod-m).
 
 Where the noise is expected (orange) and what was measured (blue):
 
@@ -120,8 +145,7 @@ Where the noise is expected (orange) and what was measured (blue):
 <a id="src-supply"></a>
 
 ### 3.3 Switching supplies: about −90 dBFS
-- **Signature:** one side only, like a real station, at fixed radio frequencies: 5.2355, 5.3518, 7.0970, 7.2133, 10.1219 MHz and more.
-- **Why one side:** they enter at the mixer *input* and are received like a station.
+- **Signature:** picture B, at fixed radio frequencies: 5.2355, 5.3518, 7.0970, 7.2133, 10.1219 MHz and more.
 - **Does another power supply help?** No. On 9 V from a power bank instead of 12 V, the lines keep their frequencies, and single ones change by −8 to +3 dB. They come from the radio's own converters.
 - **Remedies:** the LO does not help. A change of the supply frequency by at most 0.5 % would move them out of the window. QRP Labs designed the supply for that; Hans Summers wrote in February 2024 that the code [was not enabled yet](https://groups.io/g/QRPLabs/message/117583), and that avoidance is [on the to-do list](https://groups.io/g/QRPLabs/message/179853). Suppressor; hardware modifications E, J (D only on Rev 1 boards).
 

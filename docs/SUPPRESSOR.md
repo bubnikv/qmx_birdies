@@ -2,14 +2,40 @@
 
 Code: `src/cpp/BirdieSuppressor.h`, `src/cpp/BirdieSuppressor.cpp`, `src/cpp/PllSetting.h` (C++17, no dependencies). Tests: `src/cpp/tests.cpp`. File tool: `src/cpp/run_file.cpp`. Build: `src/cpp/build.bat`.
 
-## Idea
+## In short
+1. The frequency of every birdie can be **calculated**. Only its strength and phase are unknown.
+2. The suppressor learns these two within a quarter of a second, builds an exact copy and subtracts it.
+3. Birdies become 48 to 83 dB weaker. Stations and noise beside them stay as they are.
+4. It cannot remove noise bands, and it weakens a steady carrier that sits *exactly* on a birdie.
 
-The birdies of the QMX are not random. All its clocks come from one 25 MHz TCXO, so every birdie has a frequency that can be calculated exactly from the synthesizer registers. What is unknown is the amplitude and phase of each one: they depend on the radio, the band and the antenna. So:
+*Tested with a dummy load only, not yet with an antenna.*
 
-- **frequency: calculated**, never searched for or tracked;
-- **amplitude and phase: tuned automatically**, starting from zero after every retune.
+## How it works, step by step
 
-No table measured on a particular radio is needed. The suppressor subtracts a sine wave; it is not a notch, and it does not remove the signals or the noise next to a birdie.
+**1. Make a copy and subtract it.** A birdie is a steady tone. Whoever knows its frequency, strength and phase can build the same tone and take it away.
+
+![Subtracting a birdie](fig/sup_idea.png)
+
+- **Frequency:** calculated from the synthesizer registers, never searched for or tracked. All clocks of the radio come from one 25 MHz TCXO, so this is exact.
+- **Strength and phase:** learned anew after every tuning step. They depend on the radio, the band and the antenna. No table measured on a particular radio is needed.
+
+**2. Why not a notch filter?** A notch cuts out everything near the birdie. The subtraction takes away one tone only:
+
+![Notch filter and subtraction](fig/sup_notch.png)
+
+**3. How fast does it learn?** This is a recording from the radio, without and with the suppressor:
+
+![The first second](fig/sup_start.png)
+
+In a receiver program it first waits another 0.2 s, because the audio lags behind the tuning. The stripe in the middle is noise around the LO. It is not a birdie and remains.
+
+**4. Can it damage a station?** Only one with a steady carrier that stays within a few hundredths of a hertz of a birdie. Then nothing distinguishes the two:
+
+![A carrier beside a birdie](fig/sup_near.png)
+
+At 0.1 Hz distance the loss is only 0.1 dB. Speech and Morse code are not steady tones, but a *strong* station on top of a birdie can mislead the learning; see [what it cannot do](#what-it-cannot-do).
+
+The rest of this document is for programmers.
 
 ## Input
 

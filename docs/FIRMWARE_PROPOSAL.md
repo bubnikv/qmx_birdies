@@ -15,6 +15,18 @@ The idea is not ours alone: Anders Helmersson, SM5KAE, [published the method wit
 
 The normal receiver needs only about 3 kHz free of birdies, not the 48 kHz of IQ mode. That makes the problem easy.
 
+### The trick in pictures
+
+![The LO shift in three steps](fig/fw_shift.png)
+
+1. Example: dial 14.0741 MHz. The 32nd multiple of the LO meets 450 MHz, and a birdie is heard at 828 Hz.
+2. The LO moves up by 401 Hz. The birdie moves 32 times as far, almost 13 kHz, and leaves the passband. A station moves by only 401 Hz.
+3. The digital mixer shifts by 401 Hz less. The station is back at its old pitch, but the birdie is not there. The strongest line that remains is 36 dB weaker.
+
+**Does it work everywhere?** Every dial below was measured with both settings. Where only a blue dot is visible, the LO stayed where it was: either it was clean already, or a supply line is left, which only step 3 can remove.
+
+![120 dials before and after](fig/fw_live.png)
+
 **Measured on the radio** (dummy load, unmodified firmware; the shift was made by tuning the dial). Strongest line in the passband 150 to 3050 Hz above the dial:
 
 | Dials | LO as the firmware sets it: median / worst | LO chosen by the algorithm: median / worst |
@@ -64,6 +76,10 @@ Try shifts 0, +50, −50, +100, −100 … Hz and take the first LO without a bi
 - **Transmit** is not affected: calculate only for receive.
 
 ## Step 3: choose the supply frequency
+
+The supply lines stay where they are when the LO moves. But their own frequency can be changed, and a high harmonic moves far:
+
+![One count is enough](fig/fw_supply.png)
 
 After the LO is fixed, search the timer period nearest to 1444 counts whose harmonics miss the passband for p = 1, 3, 5, 7 and 9. One count moves the supply by 80 Hz and a harmonic at 7 MHz by about 5 kHz, so a small change is enough: in 24,000 calculated cases 76 % needed none, 24 % one or two counts and 0.1 % 3 to 13. One case (near 14.007 MHz) would need 22. The duty cycle must be scaled with the period; at 1 count the error is 0.07 %.
 
@@ -152,6 +168,16 @@ The band is about 100 kHz / p wide on each side, so on 15 m (p = 15) a move of 7
 | output speed of the MCLK pin *medium* | | | the same |
 
 The three numbers are the dividers and the multiplier M / N / R: MCLK = 25 MHz / M · N / R. *PLL input* means 25 MHz / M, a point inside the CPU where the PLL compares its oscillator with the reference. ST allows 1 to 2 MHz there and recommends 2 MHz to limit jitter. In the second and third row the I2S clock from the same PLL doubles as well, so its own divider must be doubled too. That MCLK leaves the CPU at PC9 through MCO2 is concluded from the pin and from the ratio of 512 to the sample rate. *Test:* noise at dial 21.080 against 21.140 MHz with a dummy load, today +6 dB.
+
+- **Three test switches would find the cause.** Hidden CAT commands or a test version would be enough; no owner would need to solder. Each compares the noise at 21.080 and 21.140 MHz:
+
+| Switch | If the noise hill disappears |
+|---|---|
+| **1. MCO2 = HSE:** send the 25 MHz reference straight to the converters | the audio PLL makes the noise |
+| **2. Other PLL settings,** table above | that setting is the remedy |
+| **3. Stay on the linear 3.3 V regulator** for some seconds instead of the 3.3 V switching converter. It heats up, so only briefly | the switching supply makes the clock restless |
+
+Switch 1 is simple because the ADC is the master of the audio timing (its pin S/M is grounded): it makes BCK and WS itself, and the CPU only listens. The sample rate becomes 25 MHz / 512 = 48,828 Hz. That is wrong for normal use, USB audio may drop samples, and the pitch is 1.7 % off, but it is good enough to measure noise. If the noise disappears, an [own oscillator](HARDWARE.md#mod-m) or a resampler would be a lasting remedy.
 
 ## What was assumed
 

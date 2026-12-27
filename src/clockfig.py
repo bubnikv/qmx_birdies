@@ -55,6 +55,24 @@ d.part(8.2,4.7,11.6,"R1 33 Ω",B); d.a.add_patch(Rectangle((11.6,4.48),.9,.44,fc
 d.part(8.2,2.5,11.6,"R2 47–100 Ω",B); d.a.add_patch(Rectangle((11.6,2.28),.9,.44,fc="#e0c068",ec=K)); d.t(12.05,1.85,"old pad 4\n(clock net)",G,fs=9.5)
 d.w((8.4,4.7),(8.4,5.9),(6.5,5.9),c=B); d.w((6.5,5.7),(6.5,6.1),c=B,lw=2.5); d.w((6.36,5.7),(6.36,6.1),c=B,lw=2.5); d.w((6.36,5.9),(3.0,5.9),(3.0,1.5),(4.7,1.5),(4.7,2.33),c=B); d.dot(8.4,4.7,B); d.t(6.43,6.4,"C2 0.1 µF, as short as possible across the top of the chip",B,fs=9.5)
 d.t(.1,.55,"Pins 1, 2 and 3 stay soldered. Not to scale.",G,ha="left",fs=9.5); d.save("ic202_mod")
+# ---- modification I (HARDWARE.md): own regulator for the synthesizer
+d=D(13,6,16.2,8,"Modification I: blue parts are new")
+d.t(.5,4.6,"VDD\n3.3 V",fs=9.5); d.part(.9,4.6,2.7,"L201 47 µH",kind="l"); d.w((2.7,4.6),(8.4,4.6)); d.dot(3.1,4.6); d.cap(3.1,4.6,"C201, C202\n2 × 0.1 µF")
+d.box(4.9,1.2,1.7,1.2,"TCXO\n25 MHz"); d.dot(5.75,4.6); d.w((5.75,4.6),(5.75,2.4)); d.part(6.6,1.8,7.9,"C203",kind="c",dy=.42); d.box(7.9,1.2,1.9,1.2,"IC202\ngate"); d.w((8.4,4.6),(8.4,2.4)); d.dot(8.4,4.6)
+d.t(.55,6.6,"VCC\n5 V",fs=9.5); d.w((.95,6.6),(4.9,6.6),c=B); d.dot(3.1,6.6,B); d.cap(3.1,6.6,"1 µF",B,L=.8); d.box(4.9,6.1,2.6,1.0,"3.3 V regulator,\nlow noise",B,fs=10); d.w((6.2,6.1),(6.2,5.75),c=B); d.gnd(6.2,5.75,B)
+d.w((7.5,6.6),(10.9,6.6),(10.9,4.5),(11.7,4.5),c=B); d.dot(9.1,6.6,B); d.cap(9.1,6.6,"1 µF",B,L=.8); d.dot(10.9,5.2,B); d.w((10.9,5.2),(11.7,5.2),c=B); d.t(11.6,5.36,"VDD",G,ha="right",fs=8.5); d.t(11.6,4.66,"VDDO",G,ha="right",fs=8.5)
+d.w((9.55,4.6),(10.2,4.6),c=O,ls=(0,(2,2))); d.w((8.4,4.6),(9.3,4.6)); d.t(9.75,4.6,"×",O,fs=20,fontweight="bold"); d.t(9.75,4.15,"cut here",O,fs=9.5)
+d.box(11.7,3.1,2.2,2.6,"IC204\nMS5351M\nsynthesizer"); d.w((9.8,1.8),(10.9,1.8),(10.9,3.6),(11.7,3.6)); d.t(11.6,3.76,"XA",G,ha="right",fs=8.5); d.dot(10.9,1.8); d.w((10.9,1.8),(11.7,1.8)); d.t(11.8,1.8,"to the CPU",ha="left",fs=9.5); d.w((13.9,4.4),(14.5,4.4)); d.t(14.6,4.4,"LO to\nthe mixer",ha="left",fs=9.5)
+d.t(.3,.35,"The TCXO and the gate stay on the old supply: the CPU needs their clock before it can switch on the 5 V.",G,ha="left",fs=9.5); d.save("modi_circuit")
+# ---- modifications F and M (HARDWARE.md): one cut in the audio clock line, three things to try
+d=D(13,7.4,17.4,9.9,"")
+for y,l,c,s in ((7.0,"Today, and as a control after the cut: a wire bridge",K,0),(4.0,"F  Slower edges: resistor and small capacitor",B,1),(.6,"M  Own oscillator: the CPU's clock is no longer used",B,2)):
+    d.t(.2,y+2.35,l,c,ha="left",fs=12,fontweight="bold"); d.box(.3,y,2.7,1.5,"CPU IC203\nPC9, pin 66",fs=9.5); d.w((3.0,y+.75),(4.6,y+.75)); d.w((7.0,y+.75),(11.2,y+.75)); d.dot(11.2,y+.75); d.w((11.2,y+.75),(11.2,y+1.35),(12.0,y+1.35)); d.w((11.2,y+.75),(11.2,y+.15),(12.0,y+.15))
+    d.box(12.0,y+.95,4.9,.8,"ADC IC407, SCKI, pin 18",fs=9.5); d.box(12.0,y-.25,4.9,.8,"DAC IC401, MCLK, pin 4",fs=9.5); d.t(9.3,y+1.0,"24.58 MHz" if s<2 else "24.576 MHz",G,fs=9)
+    if s==0: d.w((4.6,y+.75),(7.0,y+.75)); d.t(5.8,y+1.05,"cut here, then bridge",O,fs=9.5); d.t(5.8,y+.75,"×",O,fs=18,fontweight="bold")
+    if s==1: d.part(4.6,y+.75,7.0,"47 Ω",B); d.dot(7.3,y+.75,B); d.cap(7.3,y+.75,"22 pF",B,L=.8)
+    if s==2: d.t(4.75,y+.75,"×",O,fs=18,fontweight="bold"); d.t(4.75,y+.4,"open",O,fs=9.5); d.box(5.3,y-.35,2.4,.8,"oscillator\n24.576 MHz",B,fs=9.5); d.part(7.7,y+.05,9.3,"47 Ω",B,dy=.3); d.w((9.3,y+.05),(9.7,y+.05),(9.7,y+.75),c=B); d.dot(9.7,y+.75,B); d.w((6.5,y+.45),(6.5,y+1.35),c=B); d.part(6.5,y+1.35,8.6,"33 Ω",B,dy=.3); d.t(8.7,y+1.35,"VDD 3.3 V",ha="left",fs=9.5); d.w((6.5,y+1.05),(5.9,y+1.05),c=B); d.dot(6.5,y+1.05,B); d.t(5.75,y+1.4,"0.1 µF to ground",B,ha="right",fs=9); d.w((5.9,y+1.05),(5.9,y+1.4),c=B)
+d.save("modm_circuit")
 # ---- modification L (HARDWARE.md): supply pin of the CPU's PLLs
 d=D(13,5.2,17.4,6.6,"")
 for x,l,c in ((.3,"Today",K),(8.6,"With modification L: blue parts are new",B)): d.t(x,6.25,l,c,ha="left",fs=13,fontweight="bold")

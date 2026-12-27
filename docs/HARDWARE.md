@@ -27,7 +27,7 @@ Even 10 dB less from a modification would leave the strongest birdie near −72 
 |---|---|---|---|---|
 | [25 MHz harmonics](BIRDIES.md#src-25mhz) | −62 dBFS | 14.2977, 21.4406, 7.1549 | [four suspects](BIRDIES.md#6-where-do-they-get-in), none proven | **B, G**, then C |
 | [Audio clock lines](BIRDIES.md#src-audio) | −80 | 14.242, 14.057 | not located | F; for the mixtures with 25 MHz also B, C |
-| [Audio noise bands](BIRDIES.md#src-audio) | +11 dB of noise | 21.315, 14.242, 21.080 | jitter of the audio clock; its cause is [open](HANDOFF.md#job7) | **L**, then F; both uncertain |
+| [Audio noise bands](BIRDIES.md#src-audio) | +11 dB of noise | 21.315, 14.242, 21.080 | jitter of the audio clock; its cause is [open](HANDOFF.md#job7) | **L**, then F; if the clock proves noisy: **M** |
 | [Supply lines](BIRDIES.md#src-supply) | −90 | 5.2355, 7.0970, 7.2133, 10.1219 | mixer input | firmware; **E**, or J; D on Rev 1 |
 | 58.333 kHz lines | −100 | multiples of 58.333 kHz | mixer input; source unknown, not the backlight | find the source first |
 | [Mirror image](STRONG_SIGNALS.md#the-mirror-image-measured) of stations | −31 to −48 dB | 24 kHz away | I and Q not equal | [below](#mirror-image) |
@@ -49,11 +49,12 @@ Rank = chance that it works, times what it would improve.
 | 4 | **E** filter the bias feed of the antenna path | fair; QRP Labs did it on its newest board | easy |
 | 5 | **J** calm the supply converters | fair | easy to moderate |
 | 6 | **L** capacitor at the supply pin of the CPU's PLLs | good for the 58 and 116 kHz sidebands of the audio clock, uncertain for its noise | easy: one capacitor |
-| 7 | **F** resistors in the audio clock lines | fair for the lines and the noise bands | hard: cut tracks |
-| 8 | **A** damping capacitor | sure to do what is calculated, but small benefit | easy |
-| 9 | **I** own regulator for the synthesizer | low to fair | hard; can stop the radio from starting |
-| 10 | Low-pass filter before the mixer | low for birdies, which arise inside the radio | moderate |
-| 11 | **K** ferrite on the USB cable | fair, small benefit | none |
+| 7 | **F** resistor and small capacitor in the audio clock line | fair for the lines and the noise bands | hard: cut a track |
+| 8 | **M** own oscillator for the audio converters | good for the noise bands, *if* they are jitter of the clock; nothing for the lines | hard: the same cut, a few parts |
+| 9 | **A** damping capacitor | sure to do what is calculated, but small benefit | easy |
+| 10 | **I** own regulator for the synthesizer | low to fair | hard; can stop the radio from starting |
+| 11 | Low-pass filter before the mixer | low for birdies, which arise inside the radio | moderate |
+| 12 | **K** ferrite on the USB cable | fair, small benefit | none |
 
 ## The changes one by one
 
@@ -74,7 +75,7 @@ Drawings, pin-level view, parts and the calculation: **[CLOCK_FILTER_PROPOSAL.md
 |---|---|---|---|
 | **D** Replace R510 (10 kΩ) by 2 × 5.1 kΩ with 10 nF, 50 V from the middle to ground | R510 ties the raw +12 V, which carries the converters' current pulses, straight to the antenna path. The supply lines depend on the impedance there, which fits but does not prove this path | about 60 dB more rejection at 7 MHz *on this path* | **only for Rev 1.** From Rev 2 on, R510 is 470 kΩ: 33 dB less gets through, nothing to do. Check receive/transmit switching |
 | **E** 0.1 µF from the junction R516/R517/L514 to ground | the similar network R514/R515/L504 has this capacitor (C513); the QMX schematics show none here, up to Rev 5. QRP Labs added it (C530) in the [QMX+2](https://qrp-labs.com/images/qmxp/manuals/schematics5.pdf) | supply lines weaker, if they come this way | low |
-| **F** 47 Ω in series with MCLK, then BCK and WS, at the CPU end | slower edges on lines that run to two chips. Also [suggested by Ryuji Suzuki, AB1WX](https://groups.io/g/QRPLabs/message/161776) | weaker audio clock lines | tracks must be cut; best in a new board |
+| **F** 47 Ω in series with MCLK, at the CPU end; for MCLK better [with 22 pF](#mod-m). Then BCK and WS, at the ADC, which makes them | slower edges on lines that run to two chips. Also [suggested by Ryuji Suzuki, AB1WX](https://groups.io/g/QRPLabs/message/161776) | weaker audio clock lines | tracks must be cut; best in a new board |
 | **G** 10 Ω in the supply of the mixer IC403 (pin 16), 0.1 µF + 10 µF to ground | the mixer's switches are driven from this 5 V, unfiltered and shared with IC402 and the op-amps. Noise on it passes into the signal at each switching. That explains more of the observations than a timing error of the LO | 25 MHz birdies weaker, if they come this way | low |
 
 ### J: calm the supply converters
@@ -93,15 +94,25 @@ Drawings, pin-level view, parts and the calculation: **[CLOCK_FILTER_PROPOSAL.md
 The converters also disturb the 12 V line, so a coil in series with the supply input is worth a try. It helps the transmit signal too.
 
 ### I: own regulator for the synthesizer
-A low-noise 3.3 V regulator for IC204 only. It removes slow supply noise that a coil cannot, and may lower the noise in the centre. The Elecraft KX2 does it this way.
+**IC204 is the synthesizer,** the chip that makes the LO and so decides which frequency you receive. It is an MS5351M, a clone of the Si5351A. Today it shares its 3.3 V supply with the 25 MHz oscillator (TCXO) and the clock gate IC202.
 
-**Warning:** do not feed the TCXO or the gate IC202 from the 5 V rail. The CPU makes that rail itself and gets its clock from the TCXO, so the radio might not start. IC204 must not be left unpowered while its I2C lines are pulled up.
+**Aim.** Give IC204 a quiet supply of its own, from a small low-noise 3.3 V regulator. A regulator also removes *slow* supply noise, which the coil L201 lets through. That may lower the noise in the centre. The Elecraft KX2 does it this way.
+
+![Own regulator for the synthesizer](fig/modi_circuit.png)
+
+The regulator needs more than 3.3 V at its input, so it is fed from the 5 V rail. The capacitor values are typical ones: follow the data sheet of your regulator.
+
+**Warning:** do not feed the TCXO or the gate IC202 from the 5 V rail. The CPU makes that rail itself and gets its clock from the TCXO, so the radio might not start.
+
+**Unsolved:** for the same reason IC204 has no supply for a moment at every start, until the 5 V is up. Meanwhile the 25 MHz clock and the pulled-up I2C lines already reach its pins. That can disturb or damage a chip without supply. Whether the MS5351M tolerates it is unknown, so this change is better suited to a new board than to a repair bench.
 
 <a id="mod-l"></a>
 ### L: capacitor at the supply pin of the CPU's PLLs
 **Aim.** Less noise near 21.080, 21.315, 14.242 and 14.058 MHz.
 
-**Reasoning.** The CPU's PLLs, among them the one that makes the audio clock, are fed through pin 22 (VDDA). The QRP Labs schematics of Rev 2 and Rev 5 show L202, 47 µH, and C214, 0.1 µF, in front of it. These two resonate at 1/(2π·√(L·C)) = 73 kHz, so supply noise around that frequency is *amplified*. ST asks for 1 µF in addition to the 0.1 µF ([AN4488](https://www.st.com/resource/en/application_note/an4488-getting-started-with-stm32f4xxxx-mcu-hardware-development-stmicroelectronics.pdf)). We found that 58.333 and 116.343 kHz [do shift the timing of the audio clock](AUDIO_CLOCK_NOISE.md); 58 kHz, the weaker line elsewhere, at least as much as 116.
+**Reasoning.** The CPU's PLLs, among them the one that makes the audio clock, are fed through pin 22 (VDDA). The QRP Labs schematics of Rev 2 and Rev 5 show L202, 47 µH, and C214, 0.1 µF, in front of it. These two resonate at 1/(2π·√(L·C)) = 73 kHz, so supply noise around that frequency is *amplified*. ST asks for 1 µF in addition to the 0.1 µF ([AN4488](https://www.st.com/resource/en/application_note/an4488-getting-started-with-stm32f4xxxx-mcu-hardware-development-stmicroelectronics.pdf)). 
+
+Two circuits in the radio disturb the audio clock in a regular rhythm: the supply converters at 116.343 kHz and a timer at 58.333 kHz. Each makes the clock's edges come slightly early and late ([measurement](AUDIO_CLOCK_NOISE.md)). Elsewhere in the receiver the 58 kHz lines are clearly the weaker ones, but at the clock they disturb at least as much. This filter could be the reason: it amplifies 58 kHz and weakens 116 kHz.
 
 ![Supply filter of the PLLs, today and with modification L](fig/modl_circuit.png)
 
@@ -124,7 +135,40 @@ A low-noise 3.3 V regulator for IC204 only. It removes slow supply noise that a 
 
 **Risk.** Low. The pin rises a little later at power-on; if the radio does not start reliably, take the capacitor off again. The board has fine pitch: check for shorts first. Before and after: [job 7](HANDOFF.md#job7).
 
-**L and F differ.** L makes the clock *steadier*. F makes its edges slower, so all its high multiples get weaker, and the noise beside them by the same number of dB. With 47 Ω and an assumed 20 pF that is only about 2.5 dB at the 6th and 6.5 dB at the 13th multiple; 100 Ω gives about 6.5 and 12 dB. The converters must still accept the slower edges.
+**L, F and M differ.** L makes the CPU's clock *steadier*. F makes its edges slower, so all its high multiples get weaker, and the noise beside them by the same number of dB. M replaces the clock. F and M need a cut track: [next section](#mod-m).
+
+<a id="mod-m"></a>
+### F and M: one cut in the audio clock line
+**Aim.** No noise bands near 21.080, 21.315, 14.242 and 14.058 MHz.
+
+**Reasoning.** The ADC IC407 is the *master* of the audio timing: in the schematics of Rev 2 and Rev 5 its pin S/M is grounded, and by its [data sheet](https://www.ti.com/lit/gpn/pcm1804) it then makes all other audio signals itself. The CPU only delivers the raw 24.58 MHz clock (MCLK). So this clock can come from somewhere else. A small crystal oscillator has a jitter of about 1 ps, against about 600 ps that we need to explain the noise.
+
+One cut in the track allows three things to be tried, one after the other:
+
+![Three things to try after one cut](fig/modm_circuit.png)
+
+1. **Bridge the cut** and measure. Nothing should have changed.
+2. **F:** 47 Ω and 22 pF. The clock's high multiples get weaker, and the noise beside them.
+3. **M:** remove F, leave the cut open, and connect the oscillator (3.3 V, CMOS output).
+
+| | Noise at 21.080 MHz | Noise at 21.315 MHz |
+|---|---|---|
+| Today, measured | +6 dB | about +10 dB |
+| F with 47 Ω alone | +3.6 | +4.7 |
+| F with 47 Ω and 22 pF | +1.5 | +1.7 |
+| M | none, *if* the noise is jitter | none, *if* the noise is jitter |
+
+*Calculated.* F assumes 25 Ω inside the CPU's output and 20 pF of line and pins, and that the clock line itself is what disturbs the receiver. The clock pulses stay longer than the 11 ns that the ADC needs.
+
+**Try before you cut:** [job 7](HANDOFF.md#job7) shows whether the clock is noisy at all.
+
+**Side effects of M**
+- The birdies of the audio clock stay. They move by a few kHz.
+- The clock is no longer tied to the 25 MHz reference. The suppressor would have to measure its frequency once instead of calculating it.
+- The audio pitch changes by about 2 Hz.
+- Not known: whether the firmware accepts it.
+
+**Risk.** Never connect the oscillator while the CPU's output is still connected: the two outputs would work against each other. The pin at the CPU is very fine, so cut the track, do not lift the pin. We do not know where the track runs on the board.
 
 ### K: ferrite on the USB cable
 Or a USB isolator, or another port. The tones at 1000 and 2000 Hz follow the PC's clock.

@@ -159,13 +159,14 @@ Record the IQ stream, read `PL;` at every point, repeat each point with the gene
 
 **Known.** It explains 94 % of the changes of our noise floor. Volume zero, CAT traffic, supply voltage and backlight change nothing. The supply converters and the 58.333 kHz timer do shift the clock's timing a little ([measurement](AUDIO_CLOCK_NOISE.md)). Roelof Bakker, PA0RDT, [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
 
-Four tests, each on its own. All numbers are predictions, not measurements.
+Several tests, each on its own; A needs no change in the radio. All numbers are predictions, not measurements.
 
 **A. Look at the clock itself.** Put a small loop close to the MCLK track at the CPU (pin PC9, pin 66) without touching it, and compare the audio clock with the 25 MHz reference. *If the audio clock jitters as we think,* its line stands on a hill of noise, and the reference does not. This shows *whether* the clock is noisy, not *why*.
 
 | Instrument | Look at | Clean reference | Expected top of the hill |
 |---|---|---|---|
 | receiver with a spectrum display, for example a PERSEUS | 24.580 MHz | 25.000 MHz | 46 to 48 dB below the line, in 300 Hz |
+| HF transceiver with a spectrum scope, or an RTL-SDR stick | 24.580 MHz | 25.000 MHz, *in the same picture* | about 38 dB below the line, in 2.4 kHz |
 | [tinySA](https://tinysa.org/wiki/pmwiki.php?n=Main.Specification), the basic model is enough | **147.479 MHz**, 6 times the clock | 150.000 MHz, 6 times 25 | about 20 dB below the line, in 3 kHz |
 
 The hill falls to half its power at 50 to 60 kHz from the line. The 6th multiple is easier, because there the hill stands about 15 dB higher.
@@ -179,6 +180,10 @@ The hill falls to half its power at 50 to 60 kHz from the line. The 6th multiple
 6. *Do not move the loop.* Do the same at 150.000 MHz.
 7. Extra: the same at 168.000 MHz, the CPU clock, which a second PLL in the same chip makes.
 
+*What the screen should look like* (simulated; your levels will differ, compare the shapes):
+
+![Expected tinySA screens](fig/tinysa.png)
+
 | You see | It means |
 |---|---|
 | hill at 147.479, none at 150 | the audio clock is noisy, now seen at its source |
@@ -190,13 +195,30 @@ The hill falls to half its power at 50 to 60 kHz from the line. The 6th multiple
 
 By its [data](https://tinysa.org/wiki/pmwiki.php?n=TinySA4.Comparison) the noise of the tinySA itself is far enough below the expected hill: about -83 dBc/Hz at 10 kHz and -98 at 100 kHz, against -55 for the hill. Those figures hold for 30 MHz; step 6 checks them at this frequency. A nanoVNA cannot do this test: it measures parts, not noise.
 
-**B. Other PLL settings** (firmware): [table](FIRMWARE_PROPOSAL.md#audio-pll). If the noise falls, it is the PLL.
+*With an oscilloscope of 100 MHz or more:* probe on MCLK with a short ground lead, trigger on an edge, then look at the edges 10 µs *later*. By calculation they are smeared over about 5 ns, an eighth of a cycle. Do the same with the 25 MHz clock: it should stay sharp. If both are smeared, the oscilloscope's own time base is the limit.
+
+*With the QMX itself:* after any change compare two things in the panadapter, the clock line and the noise hill beside it.
+
+| After the change | It means |
+|---|---|
+| only the hill is lower | the clock has less jitter |
+| hill and line are lower by the same amount | less of the clock gets into the receiver |
+
+The radio's own test menu does not help here: it checks filters, image, ADC and supplies, not the clock.
+
+**B. Other PLL settings, or no PLL at all** (firmware): [three test switches](FIRMWARE_PROPOSAL.md#audio-pll).
 
 **C. Slower edge on the MCLK pin** (firmware): set the output speed of the pin to *medium*. If the noise changes, the output stage takes part.
 
 **D. Better filtering of the PLL's supply** (builder): one capacitor, [modification L](HARDWARE.md#mod-l). Measure the noise at 21.080 and at 21.140 MHz before and after. Ryuji Suzuki, AB1WX, [improved the filtering](https://groups.io/g/QRPLabs/message/160237) of the CPU and ADC supplies and [no longer hears these noises](https://groups.io/g/QRPLabs/message/161776), but there is no measurement before and after.
 
-Then F, 47 Ω in MCLK, if you can cut the track.
+**E. Where does the clock get in?** Use a tinySA or nanoVNA as a *generator* at 147.486 MHz, with a small loop of insulated wire. Set the QMX to 21.080 MHz with the dummy load, and look for a line about 7 kHz beside that of the clock. Move the loop over the board. Where the line is strongest, the receiver is most sensitive. The same at about 400 MHz could show where the [25 MHz birdies](BIRDIES.md#6-where-do-they-get-in) get in. **Never transmit with the loop near:** it can damage the instrument.
+
+**F. Is the PLL sensitive to its supply?** From a PC sound card feed a weak tone of 20 kHz through 1 kΩ and 1 µF in series to the CPU's VDDA, at C214. Start with a few millivolts. New lines 20 kHz beside the clock line show how strongly the supply shifts the clock.
+
+**G. Is the DAC the way in?** (builder) Lift pin 4 (MCLK) of the DAC IC401, an eight-pin chip, and connect the *pin* to ground, not the pad. The headphones stay silent, USB audio should still work. If hill and line both fall, the DAC or its unfiltered 5 V supply, shared with the mixer, is a way in.
+
+**H. One cut in the clock line,** then a slower edge or an own oscillator: [modifications F and M](HARDWARE.md#mod-m).
 
 `python src/experiments/clock_noise.py rec`, then `eval`, repeats our measurement on your radio in about five minutes, and `clock_lines.py` the lines beside the clock. The addresses in `src/qmx.py` must fit your PC. *Run them in a copy of the folder:* they overwrite the tables.
 

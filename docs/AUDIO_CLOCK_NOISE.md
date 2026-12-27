@@ -128,6 +128,6 @@ Other PLL settings in the firmware, a look at the clock with a second receiver, 
 | To … | Read |
 |---|---|
 | test it on your radio, also with a tinySA | [HANDOFF.md, job 7](HANDOFF.md#job7) |
-| change the hardware | [HARDWARE.md, modification L](HARDWARE.md#mod-l) |
+| change the hardware | HARDWARE.md: [L](HARDWARE.md#mod-l), a capacitor; [F and M](HARDWARE.md#mod-m), slower edges or an own oscillator |
 | change the firmware | [FIRMWARE_PROPOSAL.md, audio PLL](FIRMWARE_PROPOSAL.md#audio-pll) |
 | check the numbers | [REPORT.md](REPORT.md#noise-bands-the-clock-itself) |
