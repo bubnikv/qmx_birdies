@@ -1,6 +1,6 @@
 # Repeat the QMX birdie measurements
 
-Two ways: **A** a five-minute check with one script, **B** the full study with Claude Code. Single open jobs, including hardware changes: [HANDOFF.md](HANDOFF.md).
+Two ways: **A** a five-minute check with one script, **B** the full study with Claude Code. Single open jobs, including hardware changes: [HANDOFF.md](HANDOFF.md). Only the noise bands, with a double click and no typing of commands: [NOISE_CHECK.md](NOISE_CHECK.md).
 
 ## Before you start
 - QRP Labs QMX or QMX+ with firmware that answers the CAT command `PL;` (tested: 1_04_007). Other versions may use other dividers; the script reads them from the radio.

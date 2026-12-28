@@ -57,7 +57,7 @@ def lines():
     for a,n,l in zip(ax,("PLL comparison","supply 116.343 kHz","58.333 kHz timer"),("PLL comparator, 1.47 MHz","Supply converters, 116.3 kHz","Timer, 58.3 kHz")):
         S=[(int(r["harmonic"]),float(r["dB_to_harmonic"])) for r in R if r["line"]==n]; x,y=np.array(S).T; a.plot(x,y,"o",color=BL,ms=8,mec="white",label="measured lines"); m=np.mean(y-20*np.log10(x)); k=np.array([5.5,20]); a.plot(k,m+20*np.log10(k),color=OR,lw=2,label="slope of a pure timing error"); a.plot(k,[y.mean()]*2,color=MUT,lw=1.5,ls=(0,(4,3)),label="slope of a pure strength error")
         a.set_xscale("log"); a.set_xticks([6,8,11,13,18],["6","8","11","13","18"]); a.minorticks_off(); a.set_title(l); a.set_xlabel("multiple of the audio clock")
-    ax[0].set_ylabel("line against the clock multiple, dB"); clean(*ax); h,l=ax[0].get_legend_handles_labels(); fig.legend(h,l,loc="outside lower center",ncol=3,frameon=False); save(fig,"jitter_lines","9. Known disturbances, seen beside the clock's multiples")
+    ax[0].set_ylabel("line against the clock multiple, dB"); clean(*ax); h,l=ax[0].get_legend_handles_labels(); fig.legend(h,l,loc="outside lower center",ncol=3,frameon=False); save(fig,"jitter_lines","10. Known disturbances, seen beside the clock's multiples")
 def overview():
     R=rd("clock_noise_bands"); N={"40m":((7,2),(45,13),(24,7),(41,12),(17,5)),"20m":((7,4),(33,19),(19,11),(31,18)),"17m":((19,14),),"15m":((7,6),(15,13),(23,20))}; fig,ax=plt.subplots(4,1,figsize=(11,11.5),constrained_layout=True)
     for a,b in zip(ax,N):
@@ -73,7 +73,7 @@ def maps():
     U=(("15m",7,6),("15m",15,13),("20m",7,4),("20m",19,11)); fig,ax=plt.subplots(4,2,figsize=(12.5,18),constrained_layout=True,sharex=True)
     for (a,e),(b,p,k) in zip(ax,U):
         d=np.load(f"data/work/noisemap_{b}.npz"); q=np.load(f"data/work/noisefit_{b}.npz"); LO=d["lo"]; f=d["f"]; c=k*MCLK*1e6/p; s=np.argsort(LO); s=s[abs(LO[s]-c)<2.5e4]; y=(LO[s]+12000)/1e6; yy=np.linspace(y[0],y[-1],500); fl=q["c"][0]; Q=np.ones((500,len(f)))
-        for n,(pp,kk) in enumerate(q["M"]): Q+=sum(u/fl*v for u,v in zip(q["c"][1+4*n:5+4*n],parts(kk,float(q["h0"]),pp*(yy*1e6-12000)-kk*MCLK*1e6,f)))
+        for n,(pp,kk) in enumerate(q["M"]): Q+=sum(u/fl*v for u,v in zip(q["c"][1+4*n:5+4*n],parts(kk,float(q["h0"]),pp*(yy*1e6-12000)-kk*MCLK*1e6,f,float(q["fp"]),float(q["dw"]))))
         for g,Y,Z,t in ((a,y,d["P"][s]/fl,"measured"),(e,yy,Q,"expected, with the sources")):
             im=g.pcolormesh(f/1e3,Y,10*np.log10(Z),cmap=cm,vmin=0,vmax=14,shading="nearest",rasterized=True); g.axvspan(-1.6,1.6,color="#dddddd",lw=0); g.set(xlim=(-23.5,23.5),ylim=(y[0],y[-1])); g.set_title(f"{b.replace('m',' m')}: {t}"); g.yaxis.set_major_formatter(plt.FormatStrFormatter("%.3f"))
         a.set_ylabel("dial, MHz"); B=rd("birdie_levels_"+b); near=[r for r in B if abs(float(r["LO_zero_MHz"])*1e6-c)<2.4e4 and int(r["p"])<=60]; near.sort(key=lambda r:-float(r["max_dBFS"])); lab=[(c/1e6+.012,f"{p} × LO = {k} × clock: noise hill",OR)]
@@ -92,10 +92,24 @@ def maps():
         for z,t,_ in lab: e.annotate(t,(1,z),(1.02,z),xycoords=("axes fraction","data"),fontsize=8.5,va="center",color=INK,fontweight="bold" if "hill" in t else "normal")
     for g in ax[-1]: g.set_xlabel("audio frequency = distance from the LO, kHz")
     fig.colorbar(im,ax=ax,location="bottom",shrink=.5,aspect=45,pad=.01,label="noise and lines above a quiet dial, dB"); save(fig,"jitter_maps","6. What the receiver sees around four meeting points")
+def dial():
+    """why the dip is heard beside the meeting point: the same recordings as waterfall slices and along the dial"""
+    import sys; sys.path.insert(0,"src/experiments"); from clock_noise import parts; M=MCLK*1e6; p,k=15,13; db=lambda v:10*np.log10(v)
+    d=np.load("data/work/noisemap_15m.npz"); q=np.load("data/work/noisefit_15m.npz"); f=d["f"]; fl=q["c"][0]; model=lambda lo,F:db(1+sum(a/fl*z for n,(pp,kk) in enumerate(q["M"]) if q["c"][1+4*n:5+4*n].any() for a,z in zip(q["c"][1+4*n:5+4*n],parts(int(kk),float(q["h0"]),pp*np.atleast_1d(lo)-kk*M,F,float(q["fp"]),float(q["dw"])))))
+    u=(d["lo"]-k*M/p)/1e3; S=np.where(d["ps"]==1)[0]; W=(f>12.2e3)&(f<15.2e3); lev=lambda i:float(db(np.median(d["P"][i,W])/fl)); F=np.linspace(-23e3,23e3,700); fig=plt.figure(figsize=(13,8.8),constrained_layout=True); g=fig.add_gridspec(2,3); T=[]
+    for j,(x,t) in enumerate(((-.1,"1  Dial at the meeting point"),(.9,"2  Dial 0.9 kHz higher"),(2.,"3  Dial 2 kHz higher"))):
+        i=S[np.argmin(abs(u[S]-x))]; D=p*u[i]; a=fig.add_subplot(g[0,j]); a.axvspan(12.2,15.2,color=OR,alpha=.28,lw=0); m=np.array([np.median(d["P"][i][max(0,n-3):n+4]) for n in range(len(f))]); s=(abs(f)>2000)&(abs(f)<23000); a.plot(f[s]/1e3,db(m[s]/fl),".",color=INK,ms=4.5); a.plot(F/1e3,model(d["lo"][i],F)[0],color=BL,lw=2.2); clean(a)
+        if abs(D)<24: a.axvline(D,color=OR,lw=1.8,ls=(0,(4,3)))
+        a.set(xlim=(-24,24),ylim=(0,16.5),xlabel="waterfall: distance from the LO, kHz"); a.set_title(f"{t}\nclock line at {D:+.0f} kHz"+("" if abs(D)<24 else ", outside the waterfall")); a.text(11.5,15.4,"you hear the strip",ha="right",va="center",fontsize=9); T.append((u[i],lev(i),j+1)); print(j+1,"line %.1f kHz, heard %.1f dB"%(D,lev(i)))
+        if j==0: a.set_ylabel("noise, dB")
+    b=fig.add_subplot(g[1,:]); b.axvspan(12.2/p,15.2/p,color=OR,alpha=.28,lw=0); b.axvline(0,color=OR,lw=1.8,ls=(0,(4,3))); v=np.linspace(-5,5,400); b.plot(v,db((10**(model(v*1e3+k*M/p,np.linspace(12.2e3,15.2e3,31))/10)).mean(1)),color=BL,lw=2.2)
+    n=[i for i in S if abs(u[i])<5]; b.plot(u[n],[lev(i) for i in n],"o",color=INK,ms=8,mec="white"); clean(b); b.set(xlim=(-5,5),ylim=(0,13),xlabel="dial, distance from the meeting point, kHz",ylabel="noise in the strip you hear, dB"); b.set_title("The same recordings along the dial: one dot per dial. The numbers belong to the three slices above")
+    for x,y,t in T: b.annotate(str(t),(x,y),xytext=(0,-26),textcoords="offset points",ha="center",va="center",fontsize=11,fontweight="bold",bbox=dict(boxstyle="circle",fc="white",ec=INK))
+    save(fig,"jitter_dial","9. Where you hear the dip: dial 21.315 MHz. Black: measured. Blue: model, fitted to other recordings. Dashed: clock line (top), meeting point (bottom)")
 def dip():
     R=rd("clock_noise_dip"); fig,ax=plt.subplots(1,3,figsize=(11.5,4.3),constrained_layout=True)
     for a,k in zip(ax,(6,11,13)):
         S=[r for r in R if int(r["harmonic"])==k]; x=[(float(r["from_kHz"])+float(r["to_kHz"]))/2 for r in S]; u,v=(np.array([float(r[f"extra_noise_pass{i}"]) for r in S]) for i in (0,1)); m=(u+v)/2; t=m.max()
         a.plot(x,m/t*100,color=BL,lw=2); a.plot(x,u/t*100,"o",color=BL,ms=6,mec="white",label="first pass"); a.plot(x,v/t*100,"s",color=OR,ms=5.5,mec="white",label="second pass"); a.set_xscale("symlog",linthresh=10,linscale=.8); a.set_xticks([0,5,10,30,100,300],["0","5","10","30","100","300"]); a.minorticks_off(); a.set(ylim=(0,118),xlim=(0,300),xlabel="distance from the clock multiple, kHz"); a.set_title(f"{k}th multiple of the clock")
     ax[0].set_ylabel("extra noise, % of its highest value"); clean(*ax); ax[2].legend(frameon=False,loc="upper right"); ax[1].annotate("less noise close\nto the clock line",(3,45),(1.0,83),fontsize=9.5,arrowprops=dict(arrowstyle="-|>",color=INK)); save(fig,"jitter_dip","8. Right beside the clock line the noise is weaker: the PLL at work")
-if __name__=="__main__": meet(); what(); multiples(); together(); path(); lines(); overview(); maps(); dip()
+if __name__=="__main__": meet(); what(); multiples(); together(); path(); lines(); overview(); maps(); dip(); dial()

@@ -66,10 +66,10 @@ If the explanation is right, the noise hills must stand exactly where multiples 
 
 | Band | Part of the ups and downs explained | The same with a wrong clock, 0.6 % too low / 0.5 % too high |
 |---|---|---|
-| 60 m | 88 % | 39 / 22 % |
-| 40 m | 86 % | 1 / 58 % |
-| 20 m | 97 % | 0 / 15 % |
-| 17 m | 86 % | 0 / 29 % |
+| 60 m | 89 % | 39 / 26 % |
+| 40 m | 88 % | 4 / 60 % |
+| 20 m | 98 % | 1 / 18 % |
+| 17 m | 79 % | 0 / 19 % |
 | 15 m | 95 % | 0 / 0 % |
 
 100 % would mean that the calculation follows every rise and fall of the noise. On 30 m there is no hill, so nothing to explain. The wrong clock is a cross-check: a calculation that can be bent to fit anything would do well there too.
@@ -83,9 +83,9 @@ If the explanation is right, the noise hills must stand exactly where multiples 
 - **Dotted diagonals:** the supply converters. They sit at a fixed radio frequency, like a station.
 - **A pale stripe** runs through three of the four hills. Step 6 explains it.
 
-**Do mixtures of 25 MHz and the clock make noise bands too?** No. They make lines only. At 69 places where such a mixture should be received, the noise is within 0.2 dB of the calculation without it, on average 0.03 dB below. The 25 MHz reference alone (black triangles) makes no noise hill either.
+**Do mixtures of 25 MHz and the clock make noise bands too?** No. They make lines only. At 65 places where such a mixture should be received, the noise is within 0.25 dB of the calculation without it, on average 0.01 dB above. The 25 MHz reference alone (black triangles) makes no noise hill either.
 
-*Not explained:* a small rise of about 0.5 dB near 18.14 MHz, and hills up to 1.5 dB higher than calculated at 7.241 and 14.058 MHz.
+*Not explained:* a small rise of about 0.6 dB near 18.14 MHz, and hills up to 1.8 dB higher than calculated at 7.241 MHz and 1.4 dB at 14.058.
 
 ## Step 6: what makes the clock jitter?
 The CPU makes the audio clock from the radio's 25 MHz reference, with a circuit called a *PLL*. An oscillator inside the CPU runs freely at about 172 MHz. A comparator checks it against the reference 1.47 million times per second and corrects it. Between two checks the oscillator is on its own and can wander a little.
@@ -98,7 +98,27 @@ There are three suspects: the oscillator itself (1), its supply (2) and the outp
 
 ![Less noise right beside the clock line](fig/jitter_dip.png)
 
-This is what a PLL does. Slow wandering of the oscillator is noticed by the comparator and corrected. Slow wandering is the noise *close* to the clock line, so there it gets weaker. Fast wandering is over before the correction comes, so further away the noise stays.
+**Where do you hear it?** Not at the centre of the hill. The gap belongs to the clock line, and this line moves through the waterfall many times faster than the dial. In the headphones you hear only a strip 12 to 15 kHz above the LO. The next picture shows three dials near 21.315 MHz, where the line moves 15 times as fast as the dial:
+
+![Where you hear the gap](fig/jitter_dial.png)
+
+1. Dial at the meeting point: the clock line and its gap are near the centre of the waterfall. You listen beside them, and hear much noise.
+2. Dial 0.9 kHz higher: the clock line has moved 13 kHz, into the strip that you hear. The noise is about 2 dB weaker.
+3. Dial 2 kHz higher: the clock line has left the waterfall. You hear much noise again.
+
+So by ear, one hill seems to have two tops. At 21.080 and 28.103 MHz the line moves only 7 times as fast, and the gap is expected about 2 kHz above the centre.
+
+**How is the blue curve calculated?** For every point of the waterfall, take its distance *v* from the clock line and multiply three factors:
+
+| Factor | Formula | Meaning |
+|---|---|---|
+| Hill | 1 / (1 + (v/h)²) | the noise is strongest near the line |
+| Gap | v² / (v² + w²) | the PLL has corrected the noise close to the line; one part of the noise has no gap |
+| Edge | 1 / (1 + (f/e)²) | the receiver weakens this noise towards the edges of the waterfall; f is the distance from the LO |
+
+Then add the normal noise floor. The *place* comes from the clocks alone. The height, the widths *h*, *w* and *e*, and the part without a gap are fitted to one pass of measurements, and the dots are from the other. Here *w* is about 15 kHz.
+
+**Why is there a gap?** This is what a PLL does. Slow wandering of the oscillator is noticed by the comparator and corrected. Slow wandering is the noise *close* to the clock line, so there it gets weaker. Fast wandering is over before the correction comes, so further away the noise stays.
 
 The comparator can only correct what happens inside its loop: in the oscillator, whatever the reason, including a restless supply. An error added later, in the output stage, would not be corrected and would leave no stripe. **So the oscillator or its supply is the likely source, and the output stage is not the main one.** Oscillator and supply still look the same from outside.
 
