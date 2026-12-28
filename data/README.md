@@ -68,6 +68,8 @@ Explained in [AUDIO_CLOCK_NOISE.md](../docs/AUDIO_CLOCK_NOISE.md), discussed in 
 | `clock_noise_shape.csv` | extra noise at one distance from the clock multiple, made by `clock_noise.py shape` | `VCO_noise_…`: noise of the PLL's oscillator, at 172 MHz, that would explain this row |
 | `clock_noise_bands.csv` | one dial | `measured_dB`, `expected_dB`: noise above a quiet dial, median over the window. `pass` 0 was used to fit the calculation, 1 is the test |
 | `clock_noise_dip.csv` | extra noise at one distance from a clock multiple, close in, corrected for the receiver's fall-off towards the window's edges | 1 = as strong as the noise of a quiet dial; two independent passes |
+| `clock_noise_dense.csv` | one dial near the centre of a noise hill, 28 December 2026, made by `dense_dial.py` | `from_centre_kHz`: distance from the calculated centre. `measured_dB`: noise in the strip heard in USB, above the quiet floor of the band. `expected_dB`: calculation fitted to the recordings of 27 December |
+| `clock_noise_lopsided.csv` | noise at one distance above (+) or below (-) a clock multiple, 28 December 2026, made by `lopsided.py` | `extra_noise`: 1 = as strong as the noise of a quiet dial, receiver's fall-off removed. `half_of_window`: received above or below the LO |
 | `clock_lines.csv` | one weak line beside a clock multiple, measured at two dials, made by `clock_lines.py eval` | `clearly_seen`: at both dials more than 11 dB over the noise and within 0.35 Hz. `timing_shift_ps_peak`: only valid if the line is a pure timing error |
 
 `check_supply_9v.json` and `check_supply_12v.json` are the results of `src/qmx_birdie_check.py` on the two supplies.

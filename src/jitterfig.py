@@ -106,10 +106,33 @@ def dial():
     n=[i for i in S if abs(u[i])<5]; b.plot(u[n],[lev(i) for i in n],"o",color=INK,ms=8,mec="white"); clean(b); b.set(xlim=(-5,5),ylim=(0,13),xlabel="dial, distance from the meeting point, kHz",ylabel="noise in the strip you hear, dB"); b.set_title("The same recordings along the dial: one dot per dial. The numbers belong to the three slices above")
     for x,y,t in T: b.annotate(str(t),(x,y),xytext=(0,-26),textcoords="offset points",ha="center",va="center",fontsize=11,fontweight="bold",bbox=dict(boxstyle="circle",fc="white",ec=INK))
     save(fig,"jitter_dial","9. Where you hear the dip: dial 21.315 MHz. Black: measured. Blue: model, fitted to other recordings. Dashed: clock line (top), meeting point (bottom)")
+def dense():
+    """the four hills in small dial steps, from data/clock_noise_dense.csv"""
+    R=rd("clock_noise_dense"); fig,ax=plt.subplots(2,2,figsize=(12.5,8),constrained_layout=True); N={(15,13):"21.315 MHz: 15 × LO meets 13 × clock",(19,11):"14.242 MHz: 19 × LO meets 11 × clock",(7,6):"21.080 MHz: 7 × LO meets 6 × clock",(7,4):"14.058 MHz: 7 × LO meets 4 × clock"}
+    for a,((p,k),t) in zip(ax.flat,N.items()):
+        S=[r for r in R if (int(r["LO_multiple"]),int(r["clock_multiple"]))==(p,k)]; x,m,e=(np.array([float(r[c]) for r in S]) for c in ("from_centre_kHz","measured_dB","expected_dB")); w=np.array([r["pass"]=="1" for r in S]); L=(-3.2,4.2) if p>7 else (-5,8)
+        a.axvline(0,color=OR,lw=1.8,ls=(0,(4,3))); a.axvspan(12.2/p,15.2/p,color=OR,alpha=.28,lw=0); a.plot(x,e,color=BL,lw=2)
+        a.plot(x[~w],m[~w],"o",color=INK,ms=4.5,label="measured, first pass"); a.plot(x[w],m[w],"o",mfc="white",mec=INK,ms=4.5,label="measured, second pass"); clean(a); a.set(xlim=L,ylim=(0,13 if k==13 else 8)); a.set_title(t)
+        if k==4: a.axvspan(-15.2/21,-12.2/21,color=MUT,alpha=.25,lw=0); a.text(-.65,.35,"21 × LO meets\n12 × clock,\nmirrored",ha="center",va="bottom",fontsize=9)
+    for a in ax[:,0]: a.set_ylabel("extra noise in the strip you hear, dB")
+    for a in ax[1]: a.set_xlabel("dial, distance from the calculated centre, kHz")
+    ax[0,0].legend(frameon=False,loc="lower left"); save(fig,"jitter_dense","11. Our QMX in small dial steps. Black: measured. Blue: calculated, fitted to earlier recordings.\nOrange: calculated centre (dashed) and calculated place of the gap (strip)")
+def lopsided():
+    """noise above and below the clock line, from data/clock_noise_lopsided.csv"""
+    R=rd("clock_noise_lopsided"); fig,ax=plt.subplots(1,2,figsize=(12,4.6),constrained_layout=True)
+    for a,(k,t) in zip(ax,((13,"13th multiple of the clock (dial 21.315 MHz)"),(11,"11th multiple of the clock (dial 14.242 MHz)"))):
+        v={}
+        for r in R:
+            if int(r["harmonic"])==k: v.setdefault((float(r["from_kHz"])+float(r["to_kHz"]))/2,[]).append(float(r["extra_noise"]))
+        x=np.array(sorted(v)); y=np.array([np.mean(v[i]) for i in x]); top=y.max(); y=y/top*100; n=x<0; u=x>0
+        for i in x: a.plot([i]*len(v[i]),np.array(v[i])/top*100,"o",color="#b5b5b5",ms=3.5,label="single results: two passes, two halves of the window" if i==x[0] else None)
+        a.plot(-x[n],y[n],color=MUT,lw=1.6,ls=(0,(3,2)),label="left side, mirrored for comparison"); a.plot(x[n],y[n],"-o",color=BL,lw=2,ms=5,mec="white"); a.plot(x[u],y[u],"-o",color=BL,lw=2,ms=5,mec="white",label="measured, average"); a.axvline(0,color=OR,lw=1.8,ls=(0,(4,3)))
+        clean(a); a.set(ylim=(0,135),xlim=(-21,21),xlabel="distance from the clock line, kHz"); a.set_title(t); a.text(-.5,3,"clock line",ha="right",fontsize=9)
+    ax[0].set_ylabel("extra noise, % of its highest value"); ax[0].legend(frameon=False,loc="upper left",fontsize=9); save(fig,"jitter_lopsided","12. The noise is stronger above the clock line than below it")
 def dip():
     R=rd("clock_noise_dip"); fig,ax=plt.subplots(1,3,figsize=(11.5,4.3),constrained_layout=True)
     for a,k in zip(ax,(6,11,13)):
         S=[r for r in R if int(r["harmonic"])==k]; x=[(float(r["from_kHz"])+float(r["to_kHz"]))/2 for r in S]; u,v=(np.array([float(r[f"extra_noise_pass{i}"]) for r in S]) for i in (0,1)); m=(u+v)/2; t=m.max()
         a.plot(x,m/t*100,color=BL,lw=2); a.plot(x,u/t*100,"o",color=BL,ms=6,mec="white",label="first pass"); a.plot(x,v/t*100,"s",color=OR,ms=5.5,mec="white",label="second pass"); a.set_xscale("symlog",linthresh=10,linscale=.8); a.set_xticks([0,5,10,30,100,300],["0","5","10","30","100","300"]); a.minorticks_off(); a.set(ylim=(0,118),xlim=(0,300),xlabel="distance from the clock multiple, kHz"); a.set_title(f"{k}th multiple of the clock")
     ax[0].set_ylabel("extra noise, % of its highest value"); clean(*ax); ax[2].legend(frameon=False,loc="upper right"); ax[1].annotate("less noise close\nto the clock line",(3,45),(1.0,83),fontsize=9.5,arrowprops=dict(arrowstyle="-|>",color=INK)); save(fig,"jitter_dip","8. Right beside the clock line the noise is weaker: the PLL at work")
-if __name__=="__main__": meet(); what(); multiples(); together(); path(); lines(); overview(); maps(); dip(); dial()
+if __name__=="__main__": meet(); what(); multiples(); together(); path(); lines(); overview(); maps(); dip(); dial(); dense(); lopsided()

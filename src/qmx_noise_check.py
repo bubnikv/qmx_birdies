@@ -12,8 +12,10 @@ import numpy as np
 from qmx_birdie_check import Radio
 REF=25e6; MCLK=REF*117/119; FS=MCLK/512; L=1024; f=np.fft.fftshift(np.fft.fftfreq(L,1/FS)); W=np.hanning(L)
 HEARD=(f>12.2e3)&(f<15.2e3); WIDE=(abs(f)>2e3)&(abs(f)<22e3)
-# band, p, k (p x LO = k x clock), first and last dial from the meeting point, step, all Hz
-HILLS=(("10 m",7,8,-53000,57000,500),("15 m",15,13,-15000,15000,500),("15 m",7,6,-30000,30000,1000),("20 m",19,11,-15000,15000,500),("20 m",7,4,-30000,30000,1000))
+# band, p, k (p x LO = k x clock), first and last dial from the meeting point, step; then the same for the dense part around the dip; all Hz
+HILLS=(("10 m",7,8,-53000,57000,500,-4000,8000,100),("15 m",15,13,-15000,15000,500,-1500,3000,50),("15 m",7,6,-30000,30000,1000,-3000,7000,200),("20 m",19,11,-15000,15000,500,-1500,3000,50),("20 m",7,4,-30000,30000,1000,-3000,7000,200))
+def grid(h):
+    lo,hi,st,a,b,fine=HILLS[h][3:]; return np.unique(np.r_[np.arange(lo,hi+1,st),np.arange(a,b+1,fine)])
 meet=lambda p,k:k*MCLK/p+12000                                       # dial in USB: the LO is 12 kHz lower
 
 class Noise(Radio):
@@ -45,18 +47,21 @@ def take(q,dial,n=48000):
         a=q.tune(dial); fl=q.flags; z=q.grab(n,.2); b=q.lo()
         if a==b and q.flags==fl and abs(a[0]-(dial-12000))<1500: return a[0],z
     return None
-def centre(dial,y,guess,p,k):
+def quiet(y,w):
+    """level that the quietest tenth of the dial range stays below; w = dial range each recording stands for"""
+    o=np.argsort(y); return y[o][np.searchsorted(np.cumsum(w[o]),.1*w.sum())]
+def centre(dial,y,guess,p,k,w):
     """meeting point that the measured noise asks for: position, width and height of one hill plus a flat floor"""
-    best=None
+    best=None; w=w/y**2; hi=10*np.log10(np.percentile(y,95))      # equal weight in dB; height as measured
     for x0 in np.arange(-6000,6001,50.):
         for h in np.geomspace(1.5e4,1.6e5,12):
-            A=np.stack([np.ones(len(y)),1/(1+((dial-guess-x0)*p/h)**2)],1); c,*_=np.linalg.lstsq(A,y,rcond=None); e=((A@c-y)**2).sum()
-            if c[0]>0 and (best is None or e<best[0]): best=(e,guess+x0,10*np.log10(max(1,1+c[1]/c[0])),1-e/((y-y.mean())**2).sum())
+            A=np.stack([np.ones(len(y)),1/(1+((dial-guess-x0)*p/h)**2)],1); c=np.linalg.solve(A.T@(A*w[:,None]),A.T@(w*y)); e=(w*(A@c-y)**2).sum()
+            if c[0]>0 and (best is None or e<best[0]): best=(e,guess+x0,hi,1-e/(w*(y-(w@y)/w.sum())**2).sum())
     return best[1:]
 def measure(q,say=print):
     J=[]
     for ps in (0,1):
-        for h,(b,p,k,lo,hi,st) in enumerate(HILLS): J+=[(ps,h,round(meet(p,k)+d)) for d in np.arange(lo+ps*st,hi+1,2*st)]
+        for h,(b,p,k,*_) in enumerate(HILLS): J+=[(ps,h,round(meet(p,k)+d)) for d in grid(h)[ps::2]]
     R=[]; lost=0; skip=set(); t0=time.time()
     for i,(ps,h,d) in enumerate(J):
         if i%10==0 and i: r=(time.time()-t0)/i*(len(J)-i)/60; print(f"\r  {100*i//len(J):3d} % done, about {r:.0f} minutes left   ",end="",flush=True)
@@ -85,7 +90,7 @@ def picture(H):
         X=lambda v:60+(v-x.min())/(x.max()-x.min())*800; T=max(6,y.max()+1); Y=lambda v:230-(min(v,T)+1)/(T+1)*200
         o.append(f'<h3>{t}</h3><svg viewBox="0 0 880 270" width="100%"><rect x="{X(m+12200/p):.0f}" y="30" width="{max(2,X(3000/p)-X(0)):.0f}" height="200" fill="#f47230" opacity=".28"/><line x1="{X(m):.0f}" x2="{X(m):.0f}" y1="30" y2="230" stroke="#f47230" stroke-width="2" stroke-dasharray="6 5"/>')
         o+=[f'<line x1="60" x2="860" y1="{Y(v):.0f}" y2="{Y(v):.0f}" stroke="#ddd"/><text x="50" y="{Y(v)+5:.0f}" text-anchor="end" font-size="14">{v}</text>' for v in range(0,int(T)+1,3)]
-        s=10000 if x.max()-x.min()>4e4 else 5000
+        s=10000 if x.max()-x.min()>4e4 else 5000 if x.max()-x.min()>1.5e4 else 1000
         o+=[f'<text x="{X(v):.0f}" y="252" text-anchor="middle" font-size="14">{v/1e3:.0f}</text>' for v in np.arange(np.ceil(x.min()/s)*s,x.max(),s)]+[f'<circle cx="{X(a):.1f}" cy="{Y(b):.1f}" r="3.5" fill="#257de0"/>' for a,b in zip(x,y)]
         o.append('<text x="60" y="20" font-size="14">extra noise, dB</text><text x="860" y="268" text-anchor="end" font-size="14">dial, kHz</text></svg>')
     return "\n".join(o)
@@ -112,11 +117,11 @@ def main():
     for h,(b,p,k,*_) in enumerate(HILLS):
         g=meta[:,1]==h
         if g.sum()<20: continue
-        m=meet(p,k); d=meta[g,3]+12000; ear=np.median(P[g][:,HEARD],1); wide=np.median(P[g][:,WIDE],1); fe,fw=(np.percentile(v,10) for v in (ear,wide)); x,top,r2=centre(d,wide/fw,m,p,k); db=10*np.log10(ear/fe)
+        m=meet(p,k); d=meta[g,3]+12000; ear=np.median(P[g][:,HEARD],1); wide=np.median(P[g][:,WIDE],1); u=np.argsort(d); w=np.empty(len(d)); w[u]=np.gradient(d[u]); fe,fw=(quiet(v,w) for v in (ear,wide)); x,top,r2=centre(d,wide/fw,m,p,k,w); db=10*np.log10(ear/fe)
         S.append(dict(band=b,LO_multiple=p,clock_multiple=k,calculated_kHz=round(m/1e3,2),found_kHz=round(x/1e3,2),height_dB=round(float(top),1),explained=round(float(r2),2)))
-        print(f"  {b}: noise hill calculated at {m/1e3:.1f} kHz, "+(f"found at {x/1e3:.1f} kHz, {top:.0f} dB high" if r2>.5 and top>1 else "no clear hill found")); H.append((f"{b}: calculated at {m/1e3:.1f} kHz",d,db,m,p))
+        print(f"  {b}: noise hill calculated at {m/1e3:.1f} kHz, "+(f"found at {x/1e3:.1f} kHz, {top:.0f} dB high" if r2>.5 and top>1 else "no clear hill found")); c=(d>=m+HILLS[h][6]-1)&(d<=m+HILLS[h][7]+1); H+=[(f"{b}: calculated at {m/1e3:.1f} kHz",d,db,m,p),(f"{b}: the centre of the same hill, enlarged",d[c],db[c],m,p)]
         T+=[(b,int(a),round(e/1e3,3),round(float(v),2),round(float(10*np.log10(w/fw)),2)) for a,e,v,w in zip(meta[g,0],d,db,wide)]
-    info=dict(program="qmx_noise_check 1",firmware=q.fw,sound=q.api,recordings=len(R),discarded=lost,sound_dropouts=q.flags,hills=S); b=io.BytesIO(); np.savez_compressed(b,meta=meta,f=f,centi_dB=np.round(1000*np.log10(P+1e-20)).astype(np.int16)); c=io.StringIO(newline=""); csv.writer(c).writerows([("band","pass","dial_USB_kHz","noise_heard_dB","noise_whole_window_dB")]+T); page=picture(H)
+    info=dict(program="qmx_noise_check 3",firmware=q.fw,sound=q.api,recordings=len(R),discarded=lost,sound_dropouts=q.flags,hills=S); b=io.BytesIO(); np.savez_compressed(b,meta=meta,f=f,centi_dB=np.round(1000*np.log10(P+1e-20)).astype(np.int16)); c=io.StringIO(newline=""); csv.writer(c).writerows([("band","pass","dial_USB_kHz","noise_heard_dB","noise_whole_window_dB")]+T); page=picture(H)
     with zipfile.ZipFile("SEND_THIS_FILE.zip","w",zipfile.ZIP_DEFLATED) as z: z.writestr("info.json",json.dumps(info,indent=1)); z.writestr("spectra.npz",b.getvalue()); z.writestr("table.csv",c.getvalue()); z.writestr("noise_result.html",page)
     if Z is not None and len(Z): np.savez("KEEP_THIS_FILE.npz",meta=M,iq=Z)
     open("noise_result.html","w",encoding="utf8").write(page)

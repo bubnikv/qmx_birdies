@@ -157,6 +157,8 @@ Record the IQ stream, read `PL;` at every point, repeat each point with the gene
 ## 7. Audio clock noise
 **Aim.** Near 21.315, 14.242 and 21.080 MHz the noise rises by up to 11 dB. It appears where p·LO meets a multiple of MCLK. On 10 m the place is 28.103 MHz in USB. Our measurements say that it is mostly jitter of the audio clock, most likely from the PLL's oscillator or its supply. **What makes the clock jitter?**
 
+**Easiest contribution, no tools:** run the [noise check](NOISE_CHECK.md) on your radio, best on one with 10 m. One double click, about 20 minutes plus warm-up.
+
 **Known.** It explains 94 % of the changes of our noise floor. Volume zero, CAT traffic, supply voltage and backlight change nothing. The supply converters and the 58.333 kHz timer do shift the clock's timing a little ([measurement](AUDIO_CLOCK_NOISE.md)). Roelof Bakker, PA0RDT, [sees this noise at the antenna socket](https://groups.io/g/QRPLabs/message/161338), about 24 kHz below the dial.
 
 Several tests, each on its own; A needs no change in the radio. All numbers are predictions, not measurements.

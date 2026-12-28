@@ -2,7 +2,7 @@
 
 **What is it for?** The QMX is a little noisier at a few places on the bands, for example near 28.103 MHz. We think that this noise comes from a clock inside the radio ([explanation](AUDIO_CLOCK_NOISE.md)). So far only one radio was measured in detail. Your radio can show whether the explanation is right.
 
-**What do you have to do?** Start one program, wait about 15 minutes, and send us one file. You need no knowledge of programming.
+**What do you have to do?** Start one program, wait about 20 minutes, and send us one file. You need no knowledge of programming.
 
 **Is it safe?** The program only listens. It never switches the radio to transmit. It changes the frequency and one setting (IQ mode), and puts both back at the end.
 
@@ -36,8 +36,29 @@ Python is a free program that ours needs.
    - If Windows asks "Do you want to run this file?": click **Run**.
 2. The first time, the program gets three helper packages from the internet. This takes a minute or two.
 3. The program asks whether everything is ready. Type **y** and press **Enter**.
-4. Wait about 12 minutes. The window shows how much is done. The frequency on the radio keeps changing; this is normal. Please do not touch the radio or the USB cable.
+4. Wait about 20 minutes. The window shows how much is done. The frequency on the radio keeps changing; this is normal. Please do not touch the radio or the USB cable.
 5. At the end the window says **FINISHED**, and a page with pictures of your radio's noise opens.
+
+This is the end of the window from our radio, which has no 10 m band. The numbers of yours will differ:
+
+```
+  10 m: This radio does not tune there, skipped
+  100 % done
+Last part, about 2 minutes ...
+
+RESULT
+  15 m: noise hill calculated at 21314.5 kHz, found at 21314.8 kHz, 8 dB high
+  15 m: noise hill calculated at 21080.4 kHz, found at 21080.4 kHz, 6 dB high
+  20 m: noise hill calculated at 14242.4 kHz, found at 14242.2 kHz, 6 dB high
+  20 m: noise hill calculated at 14057.6 kHz, found at 14057.8 kHz, 5 dB high
+  recordings 486, discarded 3, sound dropouts 0
+
+FINISHED. The radio has its old settings again.
+```
+
+And this is a part of the page with pictures. Each dot is one recording. The dashed line is the place that we calculated before measuring:
+
+![Part of the result page of our radio](fig/noise_check_result.png)
 
 ## Step 5: send us the result
 In the folder with START_NOISE_CHECK there is now a file called **SEND_THIS_FILE**. Attach it to an e-mail or to your message in the forum. Please also write:
@@ -57,7 +78,7 @@ Nothing can break. Take a photo of the black window and send it to us.
 |---|---|
 | "Python is missing or too old" | Do step 1 again, then start again |
 | "The files are still inside the ZIP file" | Do point 2 of step 2: Extract All |
-| "The radio was not found" | Is the radio on? Is the USB cable in? Is WSJT-X closed? Then switch the radio off and on, and start again |
+| "The radio was not found, or it did not answer" | Is the radio on? Is the USB cable in? Is WSJT-X closed? Then switch the radio off and on, and start again |
 | "This radio does not tune there, skipped" | Normal if your radio does not have this band |
 | The window closed or stopped before FINISHED | Switch the radio off and on, and start again |
 | You want to stop | Press the keys Ctrl and C together. The radio gets its old settings back |

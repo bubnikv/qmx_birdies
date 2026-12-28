@@ -14,7 +14,7 @@ The [QRP Labs QMX](https://qrp-labs.com/qmx.html) is a small HF transceiver. Lik
 4. **The radio's firmware could do this itself,** for less than about 1 % of its CPU by our estimate.
 5. **Hardware changes are proposed, but none is built.** The first one to try needs two parts.
 
-One radio (60 to 15 m, firmware 1_04_007), dummy load, 25 and 26 December 2026. No antenna yet.
+One radio (60 to 15 m, firmware 1_04_007), dummy load, 25 to 28 December 2026. No antenna yet.
 
 ## What do you want to do?
 
@@ -23,6 +23,7 @@ One radio (60 to 15 m, firmware 1_04_007), dummy load, 25 and 26 December 2026. 
 | **curious** what these tones are | [docs/BIRDIES.md](docs/BIRDIES.md): explained from top to bottom, with examples |
 | **an operator** hit by a birdie | [What helps today](docs/BIRDIES.md#8-what-helps-today) |
 | **a QMX owner** with five minutes | [Check your radio](docs/HANDOFF.md#job1) and tell us the result |
+| **a QMX owner** with 40 minutes and a dummy load | [Measure the noise of your radio](docs/NOISE_CHECK.md): one double click, no commands. Wanted most: radios with 10 m |
 | **a builder** | [docs/HARDWARE.md](docs/HARDWARE.md): what to change and why; [docs/HANDOFF.md](docs/HANDOFF.md): how to test it |
 | **a firmware author** | [docs/FIRMWARE_PROPOSAL.md](docs/FIRMWARE_PROPOSAL.md), with C code |
 | **a programmer** of receiver software | [docs/SUPPRESSOR.md](docs/SUPPRESSOR.md), with C++ code; built into [SDRIAK](https://github.com/bubnikv/sdriak/tree/qmx-birdie-suppressor) |
@@ -43,6 +44,7 @@ One radio (60 to 15 m, firmware 1_04_007), dummy load, 25 and 26 December 2026. 
 |---|---|
 | [BIRDIES.md](docs/BIRDIES.md) | the explanation, with glossary |
 | [AUDIO_CLOCK_NOISE.md](docs/AUDIO_CLOCK_NOISE.md) | why the noise rises on some dials, step by step |
+| [NOISE_CHECK.md](docs/NOISE_CHECK.md) | measure this noise on your radio, every click described |
 | [HANDOFF.md](docs/HANDOFF.md) | open jobs, step by step |
 | [HARDWARE.md](docs/HARDWARE.md) | all proposed modifications, ranked |
 | [CLOCK_FILTER_PROPOSAL.md](docs/CLOCK_FILTER_PROPOSAL.md) | building instructions for the first of them |
@@ -59,6 +61,7 @@ One radio (60 to 15 m, firmware 1_04_007), dummy load, 25 and 26 December 2026. 
 - `src/cpp/`: the suppressor in C++17, its tests and a file tool. `build.bat` builds with Visual Studio.
 - `src/firmware/`: birdie avoidance for the QMX firmware, in C, tested by `src/firmware_test.py`.
 - `src/qmx_birdie_check.py`: stand-alone check for another QMX. `src/compare_checks.py` compares before and after.
+- `src/qmx_noise_check.py`: measures the noise of the audio clock on any QMX; `src/START_NOISE_CHECK.bat` starts it.
 - `src/birdies.py`: predicts birdies and proposes a better LO. `src/explain.py` explains a recording.
 - `src/*.py`: other tools, figures, and the scripts of the study.
 - `src/experiments/`: the single experiments behind REPORT.md. Most need the full recordings, which are not in this repository.
